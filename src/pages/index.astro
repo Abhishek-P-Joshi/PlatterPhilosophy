@@ -1,0 +1,40 @@
+---
+// Temporary page for the Phase 0 spike: proves content flows from files to the site.
+import { getCollection, getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { categories } from '../data/taxonomy';
+
+const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV || !data.draft);
+const home = await getEntry('site', 'home');
+if (!home) throw new Error('Missing homepage entry: src/content/site/home.yaml');
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Platter Philosophy</title>
+  </head>
+  <body>
+    <h1>Platter Philosophy</h1>
+    <p>{home.data.intro}</p>
+    <h2>Categories</h2>
+    <ul>
+      {categories.map((c) => (
+        <li>
+          <Picture src={home.data.categoryCovers[c.value].photo} alt={home.data.categoryCovers[c.value].photoAlt} widths={[200, 400]} sizes="200px" formats={['avif', 'webp']} />
+          {c.label} ({recipes.filter((r) => r.data.category === c.value).length})
+        </li>
+      ))}
+    </ul>
+    <h2>Recipes</h2>
+    <ul>
+      {recipes.map((r) => (
+        <li>
+          <Picture src={r.data.photo} alt={r.data.photoAlt} widths={[400, 800]} sizes="400px" formats={['avif', 'webp']} />
+          {r.data.title} {r.data.draft && '(draft)'} — id: {r.id}
+        </li>
+      ))}
+    </ul>
+    <p><a href="/keystatic">Open the editor</a> (local dev only for now)</p>
+  </body>
+</html>

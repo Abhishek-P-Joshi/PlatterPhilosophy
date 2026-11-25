@@ -1,0 +1,26 @@
+intro: Placeholder intro. The author will replace this with two or three lines about the blog.
+categoryCovers:
+  rice:
+    photo: ../../assets/category-covers/rice.jpg
+    photoAlt: Placeholder cover for rice
+  soups:
+    photo: ../../assets/category-covers/soups.jpg
+    photoAlt: Placeholder cover for soups
+  starters:
+    photo: ../../assets/category-covers/starters.jpg
+    photoAlt: Placeholder cover for starters
+  chutneys:
+    photo: ../../assets/category-covers/chutneys.jpg
+    photoAlt: Placeholder cover for chutneys
+  curries:
+    photo: ../../assets/category-covers/curries.jpg
+    photoAlt: Placeholder cover for curries
+  breads:
+    photo: ../../assets/category-covers/breads.jpg
+    photoAlt: Placeholder cover for breads
+  desserts:
+    photo: ../../assets/category-covers/desserts.jpg
+    photoAlt: Placeholder cover for desserts
+  drinks:
+    photo: ../../assets/category-covers/drinks.jpg
+    photoAlt: Placeholder cover for drinks
