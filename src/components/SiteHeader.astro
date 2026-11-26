@@ -1,0 +1,231 @@
+---
+// Site header: wordmark on the left, the categories and Search on the right.
+// Narrower screens get a ☰ button that opens the category list instead.
+import Wordmark from './Wordmark.astro';
+import { categories } from '../data/taxonomy';
+
+interface Props {
+  /** The homepage already shows the big wordmark, so its header leaves the small one out. */
+  showBrand?: boolean;
+  currentCategory?: string;
+}
+const { showBrand = true, currentCategory } = Astro.props;
+---
+<header class:list={['site-header', { 'no-brand': !showBrand }]}>
+  <div class="container bar">
+    {showBrand && <a href="/" class="brand"><Wordmark /></a>}
+
+    <nav class="cat-nav" aria-label="Categories">
+      <ul>
+        {categories.map((c) => (
+          <li>
+            <a href={`/category/${c.value}/`} aria-current={c.value === currentCategory ? 'page' : undefined}>{c.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href="/search/" class="icon-btn" aria-label="Search">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    </a>
+
+    <details class="menu" data-menu>
+      <summary class="icon-btn" aria-label="Categories menu">
+        <svg class="open-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </summary>
+      <nav class="menu-panel" aria-label="Categories">
+        <p class="menu-title">Browse by category</p>
+        <ul>
+          {categories.map((c) => (
+            <li>
+              <a href={`/category/${c.value}/`} aria-current={c.value === currentCategory ? 'page' : undefined}>{c.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Close the ☰ menu with Escape, on an outside click, or when the screen gets wide.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    const summary = menu.querySelector('summary')!;
+    const sync = () => summary.setAttribute('aria-expanded', String(menu.open));
+    sync();
+    menu.addEventListener('toggle', sync);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    window.matchMedia('(min-width: 72rem)').addEventListener('change', (mq) => {
+      if (mq.matches) menu.open = false;
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 5;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .no-brand {
+    border-bottom: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    min-height: 4.5rem;
+  }
+  .brand {
+    margin-right: auto;
+    text-decoration: none;
+  }
+  .brand :global(.wordmark) {
+    font-size: 1.5rem;
+  }
+  a {
+    text-decoration: none;
+  }
+
+  .cat-nav ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cat-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    font-size: var(--text-small);
+  }
+  .cat-nav a:hover,
+  .menu-panel a:hover {
+    color: var(--color-accent);
+  }
+  .cat-nav a[aria-current='page'] {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  .cat-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.45rem;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .icon-btn:hover {
+    color: var(--color-accent);
+  }
+
+  .menu {
+    display: none;
+  }
+  .menu summary {
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .close-icon,
+  .menu[open] .open-icon {
+    display: none;
+  }
+  .menu[open] .close-icon {
+    display: block;
+  }
+  .menu-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--space-4) var(--gutter) var(--space-5);
+    border-block: 1px solid var(--color-rule);
+    background: var(--color-bg);
+    box-shadow: 0 12px 24px rgb(42 36 32 / 0.08);
+  }
+  .menu-title {
+    margin: 0 0 var(--space-2);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .menu-panel ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .menu-panel a[aria-current='page'] {
+    color: var(--color-accent);
+  }
+  @media (min-width: 40rem) {
+    .menu-panel ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Not enough room for all eight categories in one row: switch to the ☰ menu. */
+  @media (max-width: 71.99rem) {
+    .cat-nav {
+      display: none;
+    }
+    .menu {
+      display: block;
+      margin-right: -10px;
+    }
+  }
+  @media (max-width: 40rem) {
+    .bar {
+      min-height: 3.75rem;
+      gap: 0;
+    }
+    .brand :global(.wordmark) {
+      font-size: 1.375rem;
+    }
+  }
+
+  @media print {
+    .site-header {
+      display: none;
+    }
+  }
+</style>

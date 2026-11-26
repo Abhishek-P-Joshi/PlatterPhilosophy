@@ -1,14 +1,14 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { categories, tags as tagList } from '../../data/taxonomy';
 import { formatIngredient, formatMinutes } from '../../lib/ingredients';
+import { getVisibleRecipes } from '../../lib/recipes';
 
 export async function getStaticPaths() {
-  // Drafts get a page in dev so the author can preview them, never on the live site.
-  const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV || !data.draft);
+  const recipes = await getVisibleRecipes();
   return recipes.map((recipe) => ({ params: { slug: recipe.id }, props: { recipe } }));
 }
 
@@ -34,7 +34,7 @@ const stepGroups = r.stepGroups.map((group) => {
   return { ...group, start };
 });
 ---
-<Base title={r.title} description={r.intro}>
+<Base title={r.title} description={r.intro} currentCategory={r.category}>
   <article class="recipe">
     <div class="container crumbs">
       <Breadcrumbs
