@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "astro dev",
     "dev:lan": "astro dev --host",
+    "dev:cms": "astro dev --config astro.cms.config.mjs",
     "build": "astro build",
+    "build:cms": "astro build --config astro.cms.config.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro"
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
     "typescript": "^6.0.3"
   }
 }

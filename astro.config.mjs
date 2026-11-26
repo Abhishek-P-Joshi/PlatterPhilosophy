@@ -1,19 +1,21 @@
 // @ts-check
+// Public site. Deployed by the `platter-philosophy` Vercel project to platterphilosophy.com.
+// The editor is deployed separately with astro.cms.config.mjs (cms.platterphilosophy.com),
+// so its GitHub sign-in cookie can never be read by scripts on the public site.
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import vercel from '@astrojs/vercel';
 import keystatic from '@keystatic/astro';
 
-// Keystatic's local mode has no sign-in, so the editor is only included on Vercel
-// once GitHub mode (which requires a GitHub login) is configured.
-const onVercel = Boolean(process.env.VERCEL);
-const cmsEnabled = !onVercel || process.env.PUBLIC_KEYSTATIC_STORAGE === 'github';
+// Locally, `npm run dev` also serves the editor for convenience. On Vercel the public
+// site never includes it, whatever environment variables are set.
+const includeEditor = !process.env.VERCEL;
 
 // https://astro.build/config
 export default defineConfig({
-  // Pages are prerendered; only Keystatic's /keystatic and /api/keystatic routes run on demand.
+  site: 'https://platterphilosophy.com',
   output: 'static',
   // Vercel image optimisation stays off: images are resized at build time with sharp.
   adapter: vercel({ imageService: false }),
-  integrations: cmsEnabled ? [react(), keystatic()] : [],
+  integrations: includeEditor ? [react(), keystatic()] : [],
 });
