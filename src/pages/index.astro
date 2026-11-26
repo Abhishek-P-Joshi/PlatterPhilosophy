@@ -14,7 +14,7 @@ const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV
 const countFor = (slug: string) => recipes.filter((r) => r.data.category === slug).length;
 const recipeCount = (n: number) => (n === 0 ? undefined : `${n} ${n === 1 ? 'recipe' : 'recipes'}`);
 ---
-<Base description={home.data.intro}>
+<Base description={home.data.intro} header="home">
   <section class="hero container">
     <Wordmark as="h1" size="hero" />
     <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>

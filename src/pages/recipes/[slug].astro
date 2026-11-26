@@ -1,0 +1,682 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { categories, tags as tagList } from '../../data/taxonomy';
+import { formatIngredient, formatMinutes } from '../../lib/ingredients';
+
+export async function getStaticPaths() {
+  // Drafts get a page in dev so the author can preview them, never on the live site.
+  const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV || !data.draft);
+  return recipes.map((recipe) => ({ params: { slug: recipe.id }, props: { recipe } }));
+}
+
+const { recipe } = Astro.props;
+const r = recipe.data;
+const { Content } = await render(recipe);
+const hasNotes = Boolean(recipe.body?.trim());
+
+const category = categories.find((c) => c.value === r.category)!;
+const tagLabels = r.tags.map((t) => tagList.find((x) => x.value === t)!);
+const meta = [
+  { label: 'Prep', value: formatMinutes(r.prepMinutes) },
+  { label: 'Cook', value: formatMinutes(r.cookMinutes) },
+  { label: 'Total', value: formatMinutes(r.prepMinutes + r.cookMinutes) },
+  { label: 'Serves', value: String(r.servings) },
+];
+
+// Steps are numbered straight through, across groups.
+let stepCount = 0;
+const stepGroups = r.stepGroups.map((group) => {
+  const start = stepCount + 1;
+  stepCount += group.steps.length;
+  return { ...group, start };
+});
+---
+<Base title={r.title} description={r.intro}>
+  <article class="recipe">
+    <div class="container crumbs">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: category.label, href: `/category/${category.value}/` },
+          { label: r.title, href: `/recipes/${recipe.id}/` },
+        ]}
+      />
+    </div>
+
+    <div class="hero">
+      <Picture
+        src={r.photo}
+        alt={r.photoAlt}
+        widths={[480, 800, 1200, 1600, 2200]}
+        sizes="(min-width: 40rem) min(calc(100vw - 2 * var(--gutter)), 72rem), 100vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        class="hero-photo"
+      />
+    </div>
+
+    <header class="recipe-head">
+      {r.draft && <p class="draft-flag">Draft: only visible in local preview</p>}
+      <h1>{r.title}</h1>
+      <p class="intro">{r.intro}</p>
+      <dl class="meta">
+        {meta.map((m) => (
+          <div>
+            <dt>{m.label}</dt>
+            <dd>{m.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {tagLabels.length > 0 && (
+        <ul class="chips" aria-label="Tags">
+          {tagLabels.map((t) => (
+            <li><a href={`/tags/${t.value}/`}>{t.label}</a></li>
+          ))}
+        </ul>
+      )}
+      <div class="actions">
+        <a class="btn btn-primary" href="#recipe">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>
+          Jump to recipe
+        </a>
+        <button class="btn btn-secondary" type="button" data-print>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M6 14h12v7H6z"></path></svg>
+          Print
+        </button>
+      </div>
+    </header>
+
+    <section id="recipe" class="recipe-body" aria-label="Recipe">
+      <div class="tablist" data-tablist>
+        <button type="button" id="tab-ingredients" aria-controls="ingredients" aria-selected="true">Ingredients</button>
+        <button type="button" id="tab-steps" aria-controls="steps" aria-selected="false" tabindex="-1">Steps</button>
+      </div>
+
+      <div class="layout">
+        <aside id="ingredients" class="ingredients" aria-labelledby="ingredients-heading">
+          <div class="panel-head">
+            <h2 id="ingredients-heading">Ingredients</h2>
+            <span class="serves">Serves {r.servings}</span>
+          </div>
+          {r.ingredientGroups.map((group) => (
+            <div class="group">
+              {group.heading && <h3>{group.heading}</h3>}
+              <ul class="ingredient-list">
+                {group.lines.map((line) => (
+                  <li>
+                    <label>
+                      <input type="checkbox" />
+                      <span>{formatIngredient(line)}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <a class="to-steps" href="#steps" data-to-steps>Got everything? Go to steps&nbsp;<span aria-hidden="true">→</span></a>
+        </aside>
+
+        <div class="main-col">
+          <section id="steps" class="steps" aria-labelledby="steps-heading">
+            <h2 id="steps-heading">Steps</h2>
+            {stepGroups.map((group) => (
+              <div class="group">
+                {group.heading && <h3>{group.heading}</h3>}
+                <ol start={group.start} role="list">
+                  {group.steps.map((step, i) => (
+                    <li>
+                      <span class="step-num" aria-hidden="true">{group.start + i}</span>
+                      <p>{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </section>
+
+          {hasNotes && (
+            <section class="notes" aria-labelledby="notes-heading">
+              <h2 id="notes-heading">Notes</h2>
+              <div class="notes-body"><Content /></div>
+            </section>
+          )}
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((button) =>
+    button.addEventListener('click', () => window.print()),
+  );
+
+  // Phones: Ingredients / Steps tabs. Without JS, or on wider screens, both are shown.
+  const tablist = document.querySelector<HTMLElement>('[data-tablist]');
+  const body = tablist?.closest<HTMLElement>('.recipe-body');
+  if (tablist && body) {
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('button')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    const narrow = window.matchMedia('(max-width: 52rem)');
+    let current = 0;
+
+    const select = (index: number, focus = false) => {
+      current = index;
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = narrow.matches && !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    const apply = () => {
+      body.classList.toggle('tabs-ready', narrow.matches);
+      tablist.setAttribute('role', narrow.matches ? 'tablist' : 'presentation');
+      tabs.forEach((tab, i) => {
+        if (narrow.matches) {
+          tab.setAttribute('role', 'tab');
+          panels[i].setAttribute('role', 'tabpanel');
+          panels[i].setAttribute('aria-labelledby', tab.id);
+        } else {
+          tab.removeAttribute('role');
+          panels[i].removeAttribute('role');
+          panels[i].setAttribute('aria-labelledby', `${panels[i].id}-heading`);
+        }
+      });
+      select(current);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          select((i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
+        }
+      });
+    });
+
+    document.querySelector('[data-to-steps]')?.addEventListener('click', (e) => {
+      if (!narrow.matches) return;
+      e.preventDefault();
+      select(1, true);
+      tablist.scrollIntoView({ block: 'start' });
+    });
+
+    // "Jump to recipe" on a phone lands on whichever tab is open.
+    narrow.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .crumbs {
+    max-width: calc(72rem + 2 * var(--gutter));
+    padding-top: var(--space-3);
+  }
+
+  /* Hero photo: contained with rounded corners on wide screens, edge to edge on phones. */
+  .hero {
+    max-width: calc(72rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    margin-top: var(--space-2);
+  }
+  .hero :global(.hero-photo) {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--color-tile-fallback);
+  }
+
+  .recipe-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 44rem;
+    margin: var(--space-6) auto 0;
+    padding-inline: var(--gutter);
+    text-align: center;
+  }
+  .recipe-head h1 {
+    font-size: clamp(2.125rem, 1.5rem + 2.6vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-variation-settings: 'opsz' 60;
+  }
+  .draft-flag {
+    order: -2;
+    margin: 0 0 var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-accent);
+    border-radius: 999px;
+    font-size: var(--text-small);
+    color: var(--color-accent);
+  }
+  .intro {
+    margin: var(--space-4) 0 0;
+    font-size: 1.1875rem;
+    color: var(--color-text-muted);
+  }
+
+  .meta {
+    display: flex;
+    margin: var(--space-5) 0 0;
+  }
+  .meta div {
+    padding-inline: var(--space-5);
+  }
+  .meta div + div {
+    border-left: 1px solid var(--color-rule);
+  }
+  .meta dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .meta dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .chips {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    background: var(--color-chip);
+    color: var(--color-chip-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .chips a:hover {
+    background: #ead0c0;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    padding: 0 var(--space-5);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary {
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--color-accent-hover);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-rule-strong);
+    background: var(--color-surface-soft);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-accent);
+  }
+
+  /* Recipe body */
+  .recipe-body {
+    max-width: calc(72rem + 2 * var(--gutter));
+    margin: var(--space-7) auto 0;
+    padding: var(--space-6) var(--gutter) 0;
+    border-top: 1px solid var(--color-rule);
+    scroll-margin-top: var(--space-4);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+    gap: var(--space-8) clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .recipe-body h2 {
+    font-size: 2rem;
+  }
+  .recipe-body h3 {
+    color: var(--color-accent);
+    font-size: 1.25rem;
+  }
+
+  .ingredients {
+    position: sticky;
+    top: var(--space-5);
+    max-height: calc(100vh - 2 * var(--space-5));
+    overflow-y: auto;
+    padding: var(--space-6) var(--space-6) var(--space-5);
+    border-radius: 16px;
+    background: var(--color-panel);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .ingredients h2 {
+    font-size: 1.75rem;
+  }
+  .serves {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+  .ingredients .group {
+    margin-top: var(--space-5);
+  }
+  .ingredients h3 {
+    margin-bottom: var(--space-2);
+  }
+  .ingredient-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ingredient-list li + li {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+  .ingredient-list label {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding-block: 0.55rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .ingredient-list input {
+    flex: none;
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1rem 0 0;
+    border: 1.5px solid #a89a8c;
+    border-radius: 3px;
+    background: var(--color-surface-soft);
+    cursor: pointer;
+  }
+  .ingredient-list input:checked {
+    border-color: var(--color-accent);
+    background: var(--color-accent)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
+      center / 80% no-repeat;
+  }
+  .ingredient-list label:has(input:checked) span {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    text-decoration-color: #b8a99a;
+  }
+  .to-steps {
+    display: none;
+  }
+
+  .steps .group {
+    margin-top: var(--space-6);
+  }
+  .steps h3 {
+    font-size: 1.375rem;
+    margin-bottom: var(--space-5);
+  }
+  .steps ol {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 43rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: flex;
+    gap: var(--space-4) var(--space-5);
+  }
+  .step-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: -0.05rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .steps p {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .notes {
+    margin-top: var(--space-7);
+    padding: var(--space-6);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 14px;
+  }
+  .notes h2 {
+    font-size: 1.75rem;
+  }
+  .notes-body {
+    margin-top: var(--space-3);
+  }
+  .notes-body :global(p) {
+    margin: var(--space-3) 0 0;
+  }
+  .notes-body :global(strong) {
+    font-weight: 700;
+  }
+
+  .tablist {
+    display: none;
+  }
+
+  /* Tablets and phones: one column, left-aligned header. */
+  @media (max-width: 52rem) {
+    .hero {
+      padding-inline: 0;
+    }
+    .hero :global(.hero-photo) {
+      aspect-ratio: 13 / 10;
+      border-radius: 0;
+    }
+    .recipe-head {
+      align-items: stretch;
+      max-width: none;
+      margin-top: var(--space-5);
+      text-align: left;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-block: var(--space-3);
+      border-block: 1px solid var(--color-rule-strong);
+    }
+    .meta div {
+      padding-inline: 0;
+    }
+    .meta div + div {
+      border-left: 0;
+    }
+    .chips {
+      order: 0;
+      justify-content: flex-start;
+      margin: var(--space-4) 0 0;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    .intro {
+      font-size: var(--text-body);
+    }
+
+    .recipe-body {
+      margin-top: var(--space-6);
+      padding-top: 0;
+      border-top: 0;
+    }
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+    .ingredients {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      background: none;
+    }
+    .ingredient-list li {
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+    .ingredient-list li + li {
+      border-top: 0;
+    }
+    .ingredient-list label {
+      font-size: var(--text-body);
+    }
+    .notes {
+      margin-top: var(--space-7);
+      border: 0;
+      background: var(--color-panel);
+    }
+
+    /* Tabs (only once the script has run) */
+    .tabs-ready .tablist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-1);
+      margin-bottom: var(--space-5);
+      padding: var(--space-1);
+      border-radius: 12px;
+      background: var(--color-panel);
+    }
+    .tablist button {
+      min-height: 2.75rem;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tablist button[aria-selected='true'] {
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .tabs-ready .layout {
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--color-rule);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+    .tabs-ready .main-col:has(> .steps[hidden]) .notes {
+      margin-top: 0;
+    }
+    .tabs-ready .layout:has(.ingredients[hidden]) {
+      gap: 0;
+    }
+    .tabs-ready .to-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      margin-top: var(--space-5);
+      border: 1.5px solid var(--color-accent);
+      border-radius: 10px;
+      color: var(--color-accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
+  @media print {
+    .crumbs,
+    .chips,
+    .actions,
+    .tablist,
+    .to-steps,
+    .draft-flag {
+      display: none !important;
+    }
+    .hero {
+      max-width: 14rem;
+      margin: 0;
+      padding: 0;
+    }
+    .hero :global(.hero-photo) {
+      aspect-ratio: 4 / 3;
+    }
+    .recipe-head {
+      align-items: flex-start;
+      max-width: none;
+      margin: var(--space-4) 0 0;
+      padding: 0;
+      text-align: left;
+    }
+    .recipe-body {
+      margin-top: var(--space-4);
+      padding: var(--space-4) 0 0;
+    }
+    .layout {
+      grid-template-columns: 16rem 1fr;
+      gap: var(--space-5);
+    }
+    .ingredients {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      background: none;
+    }
+    .ingredients[hidden],
+    .steps[hidden] {
+      display: block !important;
+    }
+    .steps .group {
+      break-inside: avoid;
+    }
+    .step-num {
+      background: none;
+      color: var(--color-text);
+      border: 1px solid var(--color-text);
+    }
+    .notes {
+      border: 1px solid #ccc;
+      background: none;
+    }
+  }
+</style>

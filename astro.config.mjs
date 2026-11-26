@@ -6,6 +6,8 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import vercel from '@astrojs/vercel';
 import keystatic from '@keystatic/astro';
+import { satteri } from '@astrojs/markdown-satteri';
+import { stripHtml } from './src/lib/strip-html.mjs';
 
 // Locally, `npm run dev` also serves the editor for convenience. On Vercel the public
 // site never includes it, whatever environment variables are set.
@@ -18,4 +20,7 @@ export default defineConfig({
   // Vercel image optimisation stays off: images are resized at build time with sharp.
   adapter: vercel({ imageService: false }),
   integrations: includeEditor ? [react(), keystatic()] : [],
+  markdown: {
+    processor: satteri({ mdastPlugins: [stripHtml] }),
+  },
 });

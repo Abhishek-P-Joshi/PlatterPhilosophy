@@ -7,6 +7,12 @@
   --color-text-muted: #5c534c; /* 7.3:1 on --color-bg */
   --color-accent: #9a4a2c; /* terracotta, 5.9:1 on --color-bg */
   --color-rule: #e4ddd2;
+  --color-rule-strong: #d9cbbb;
+  --color-surface-soft: #fdfbf7;
+  --color-panel: #f1e8de; /* ingredients card, mobile notes */
+  --color-chip: #f1dfd3;
+  --color-chip-text: #7a3518; /* 6.9:1 on --color-chip */
+  --color-accent-hover: #843d22;
   --color-tile-fallback: #e6dccb;
   --color-focus: #9a4a2c;
 
