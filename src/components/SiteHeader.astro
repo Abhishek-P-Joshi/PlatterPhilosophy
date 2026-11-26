@@ -10,6 +10,9 @@ interface Props {
   currentCategory?: string;
 }
 const { showBrand = true, currentCategory } = Astro.props;
+// "page" only on the category page itself; on a recipe page the category is just the current section.
+const current = (slug: string) =>
+  slug !== currentCategory ? undefined : Astro.url.pathname === `/category/${slug}/` ? 'page' : 'true';
 ---
 <header class:list={['site-header', { 'no-brand': !showBrand }]}>
   <div class="container bar">
@@ -19,7 +22,7 @@ const { showBrand = true, currentCategory } = Astro.props;
       <ul>
         {categories.map((c) => (
           <li>
-            <a href={`/category/${c.value}/`} aria-current={c.value === currentCategory ? 'page' : undefined}>{c.label}</a>
+            <a href={`/category/${c.value}/`} aria-current={current(c.value)}>{c.label}</a>
           </li>
         ))}
       </ul>
@@ -34,12 +37,12 @@ const { showBrand = true, currentCategory } = Astro.props;
         <svg class="open-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
         <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </summary>
-      <nav class="menu-panel" aria-label="Categories">
+      <nav class="menu-panel" aria-label="All categories">
         <p class="menu-title">Browse by category</p>
         <ul>
           {categories.map((c) => (
             <li>
-              <a href={`/category/${c.value}/`} aria-current={c.value === currentCategory ? 'page' : undefined}>{c.label}</a>
+              <a href={`/category/${c.value}/`} aria-current={current(c.value)}>{c.label}</a>
             </li>
           ))}
         </ul>
@@ -116,11 +119,11 @@ const { showBrand = true, currentCategory } = Astro.props;
   .menu-panel a:hover {
     color: var(--color-accent);
   }
-  .cat-nav a[aria-current='page'] {
+  .cat-nav a[aria-current] {
     color: var(--color-accent);
     font-weight: 600;
   }
-  .cat-nav a[aria-current='page']::after {
+  .cat-nav a[aria-current]::after {
     content: '';
     position: absolute;
     left: 0.6rem;
@@ -194,7 +197,7 @@ const { showBrand = true, currentCategory } = Astro.props;
     font-size: 1.25rem;
     font-weight: 600;
   }
-  .menu-panel a[aria-current='page'] {
+  .menu-panel a[aria-current] {
     color: var(--color-accent);
   }
   @media (min-width: 40rem) {

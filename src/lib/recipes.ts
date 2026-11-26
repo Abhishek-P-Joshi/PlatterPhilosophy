@@ -9,4 +9,4 @@ export async function getVisibleRecipes() {
   return recipes.sort((a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
 }
 
-export const recipeCountLabel = (n: number) => `${n} ${n === 1 ? 'recipe' : 'recipes'}`;
+export { recipeCountLabel } from './labels';

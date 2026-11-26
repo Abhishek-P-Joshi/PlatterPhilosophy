@@ -15,6 +15,8 @@ const FRACTIONS: [number, string][] = [
 export function formatQuantity(value: number): string {
   const whole = Math.floor(value);
   const rest = value - whole;
+  // Tiny amounts (e.g. 0.01) would otherwise round to "0".
+  if (whole === 0 && rest < 0.1) return String(Number(value.toFixed(2)));
   if (rest < 0.02) return String(whole);
   if (rest > 0.98) return String(whole + 1);
   const match = FRACTIONS.find(([f]) => Math.abs(rest - f) < 0.02);
@@ -32,8 +34,10 @@ const PLURALS: Record<string, string> = {
   inch: 'inches',
 };
 
+/** Plural is decided from the quantity as displayed, so 1.01 cups reads "1 cup", not "1 cups". */
 export function formatUnit(unit: string, quantity: number | null | undefined): string {
-  return quantity != null && quantity > 1 && PLURALS[unit] ? PLURALS[unit] : unit;
+  const plural = quantity != null && formatQuantity(quantity) !== '1' && quantity > 1;
+  return plural && PLURALS[unit] ? PLURALS[unit] : unit;
 }
 
 export interface IngredientLine {

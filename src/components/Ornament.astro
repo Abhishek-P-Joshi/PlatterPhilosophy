@@ -1,0 +1,23 @@
+---
+// The small "line · line" divider under big headings.
+---
+<div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+
+<style>
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  span {
+    width: 3.75rem;
+    height: 1px;
+    background: var(--color-rule);
+  }
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #cfc5b8;
+  }
+</style>

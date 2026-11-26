@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Ornament from '../../components/Ornament.astro';
 import Tile from '../../components/Tile.astro';
 import TileGrid from '../../components/TileGrid.astro';
 import { categories, tags as tagList } from '../../data/taxonomy';
@@ -32,7 +33,7 @@ const description =
     <header class="cat-head">
       <p class="kicker">Category</p>
       <h1>{category.label}</h1>
-      <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+      <div class="ornament-wrap"><Ornament /></div>
       <p class="count" data-count aria-live="polite">
         {recipes.length > 0 ? recipeCountLabel(recipes.length) : 'New recipes coming soon'}
       </p>
@@ -83,6 +84,7 @@ const description =
 {showFilters && (
   <script>
     // Tag filters. Without JS the bar stays hidden and every recipe shows.
+    import { recipeCountLabel } from '../../lib/labels';
     const bar = document.querySelector<HTMLElement>('[data-filters]');
     if (bar) {
       bar.hidden = false;
@@ -99,10 +101,8 @@ const description =
             tile.hidden = !match;
             if (match) shown++;
           });
-          const total = tiles.length;
-          count.textContent = tag
-            ? `${shown} of ${total} ${total === 1 ? 'recipe' : 'recipes'}`
-            : `${total} ${total === 1 ? 'recipe' : 'recipes'}`;
+          const total = recipeCountLabel(tiles.length);
+          count.textContent = tag ? `${shown} of ${total}` : total;
         }),
       );
     }
@@ -133,22 +133,8 @@ const description =
     color: var(--color-accent);
     font-variation-settings: 'opsz' 72;
   }
-  .ornament {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
+  .ornament-wrap {
     margin-block: var(--space-5) var(--space-3);
-  }
-  .ornament span {
-    width: 3.75rem;
-    height: 1px;
-    background: var(--color-rule);
-  }
-  .ornament i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #cfc5b8;
   }
   .count {
     margin: 0;
