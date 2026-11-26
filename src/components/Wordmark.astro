@@ -1,0 +1,40 @@
+---
+// "Platter Philosophy" type treatment. `as` lets the homepage use it as the <h1>.
+interface Props {
+  as?: 'h1' | 'p' | 'span';
+  size?: 'hero' | 'small';
+}
+const { as: Tag = 'span', size = 'small' } = Astro.props;
+---
+<Tag class:list={['wordmark', size]}>Platter <em>Philosophy</em></Tag>
+
+<style>
+  .wordmark {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+  .wordmark em {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .hero {
+    font-size: var(--text-wordmark);
+    font-variation-settings: 'opsz' 72;
+  }
+  .small {
+    font-size: 1.625rem;
+  }
+  .small em {
+    color: inherit;
+  }
+  /* Phones: stack the two words, as in the mockup. */
+  @media (max-width: 40rem) {
+    .hero em {
+      display: block;
+    }
+  }
+</style>

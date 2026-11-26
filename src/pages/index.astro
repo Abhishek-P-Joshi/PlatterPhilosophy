@@ -1,40 +1,98 @@
 ---
-// Temporary page for the Phase 0 spike: proves content flows from files to the site.
 import { getCollection, getEntry } from 'astro:content';
-import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Tile from '../components/Tile.astro';
+import TileGrid from '../components/TileGrid.astro';
 import { categories } from '../data/taxonomy';
 
-const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV || !data.draft);
 const home = await getEntry('site', 'home');
 if (!home) throw new Error('Missing homepage entry: src/content/site/home.yaml');
+
+// Drafts are counted in dev so the author can preview, but never on the live site.
+const recipes = await getCollection('recipes', ({ data }) => import.meta.env.DEV || !data.draft);
+const countFor = (slug: string) => recipes.filter((r) => r.data.category === slug).length;
+const recipeCount = (n: number) => (n === 0 ? undefined : `${n} ${n === 1 ? 'recipe' : 'recipes'}`);
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Platter Philosophy</title>
-  </head>
-  <body>
-    <h1>Platter Philosophy</h1>
-    <p>{home.data.intro}</p>
-    <h2>Categories</h2>
-    <ul>
-      {categories.map((c) => (
-        <li>
-          <Picture src={home.data.categoryCovers[c.value].photo} alt={home.data.categoryCovers[c.value].photoAlt} widths={[200, 400]} sizes="200px" formats={['avif', 'webp']} />
-          {c.label} ({recipes.filter((r) => r.data.category === c.value).length})
-        </li>
-      ))}
-    </ul>
-    <h2>Recipes</h2>
-    <ul>
-      {recipes.map((r) => (
-        <li>
-          <Picture src={r.data.photo} alt={r.data.photoAlt} widths={[400, 800]} sizes="400px" formats={['avif', 'webp']} />
-          {r.data.title} {r.data.draft && '(draft)'} — id: {r.id}
-        </li>
-      ))}
-    </ul>
-    <p><a href="/keystatic">Open the editor</a> (local dev only for now)</p>
-  </body>
-</html>
+<Base description={home.data.intro}>
+  <section class="hero container">
+    <Wordmark as="h1" size="hero" />
+    <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="intro">{home.data.intro}</p>
+  </section>
+
+  <section class="categories container" aria-labelledby="browse-heading">
+    <h2 id="browse-heading">Browse by category</h2>
+    <TileGrid>
+      {categories.map((c, i) => {
+        const cover = home.data.categoryCovers[c.value];
+        return (
+          <li>
+            <Tile
+              href={`/category/${c.value}/`}
+              title={c.label}
+              photo={cover.photo}
+              photoAlt={cover.photoAlt}
+              meta={recipeCount(countFor(c.value))}
+              loading={i < 4 ? 'eager' : 'lazy'}
+            />
+          </li>
+        );
+      })}
+    </TileGrid>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-8);
+  }
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block: var(--space-6);
+  }
+  .ornament span {
+    width: 3.75rem;
+    height: 1px;
+    background: var(--color-rule);
+  }
+  .ornament i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #cfc5b8;
+  }
+  .intro {
+    max-width: 38rem;
+    margin: 0;
+    font-size: 1.1875rem;
+    color: var(--color-text-muted);
+  }
+  .categories h2 {
+    font-size: var(--text-h2);
+    margin-bottom: var(--space-5);
+  }
+
+  @media (max-width: 40rem) {
+    .hero {
+      padding-top: var(--space-4);
+      padding-bottom: var(--space-7);
+    }
+    .ornament {
+      margin-block: var(--space-5);
+    }
+    .intro {
+      font-size: var(--text-body);
+    }
+    .categories h2 {
+      margin-bottom: var(--space-4);
+    }
+  }
+</style>

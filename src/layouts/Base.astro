@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} · Platter Philosophy` : 'Platter Philosophy';
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <nav aria-label="Site">
+        <a href="/about/">About</a>
+        <a href="/search/" class="icon-link" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+        </a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a href="/" class="footer-home"><Wordmark /></a>
+        <p>Made with love in our kitchen <span class="sep" aria-hidden="true">·</span> <span class="year">© {year}</span></p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header nav {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+  .site-header a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+  .site-header a:hover {
+    color: var(--color-accent);
+  }
+
+  .site-footer {
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--color-rule);
+    padding-block: var(--space-7);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .footer-home {
+    text-decoration: none;
+  }
+  .site-footer p {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  /* Phones: centred and stacked. */
+  @media (max-width: 40rem) {
+    .footer-inner {
+      flex-direction: column;
+      text-align: center;
+      gap: var(--space-2);
+    }
+    .site-footer .sep {
+      display: none;
+    }
+    .site-footer .year {
+      display: block;
+    }
+  }
+</style>
