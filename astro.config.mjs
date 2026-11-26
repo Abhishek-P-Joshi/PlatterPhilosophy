@@ -1,5 +1,5 @@
 // @ts-check
-// Public site. Deployed by the `platter-philosophy` Vercel project to platterphilosophy.com.
+// Public site. Deployed by the `platter-philosophy` Vercel project to www.platterphilosophy.com (platterphilosophy.com redirects there).
 // The editor is deployed separately with astro.cms.config.mjs (cms.platterphilosophy.com),
 // so its GitHub sign-in cookie can never be read by scripts on the public site.
 import { defineConfig } from 'astro/config';
@@ -13,7 +13,7 @@ const includeEditor = !process.env.VERCEL;
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://platterphilosophy.com',
+  site: 'https://www.platterphilosophy.com',
   output: 'static',
   // Vercel image optimisation stays off: images are resized at build time with sharp.
   adapter: vercel({ imageService: false }),
