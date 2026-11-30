@@ -3,17 +3,13 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { categorySlugs, tagSlugs, units, type CategorySlug } from './data/taxonomy';
+import { KNOWN_UNITS, parseIngredients, parseMethod } from './lib/recipe-text';
+
+// The text parser must know every spelling of every unit in the taxonomy.
+const missingUnits = units.filter((u) => !KNOWN_UNITS.includes(u));
+if (missingUnits.length) throw new Error(`Add ${missingUnits.join(', ')} to UNIT_ALIASES in src/lib/recipe-text.ts`);
 
 const nonEmpty = z.string().trim().min(1);
-
-const ingredientLine = z.object({
-  quantity: z.number().positive().nullish(),
-  // The CMS pick list stores "no unit" as an empty string.
-  unit: z.preprocess((v) => (v === '' ? null : v), z.enum(units).nullish()),
-  ingredient: nonEmpty,
-  preparation: z.string().nullish(),
-  optional: z.boolean().default(false),
-});
 
 const recipes = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/recipes' }),
@@ -28,17 +24,13 @@ const recipes = defineCollection({
       prepMinutes: z.number().int().nonnegative(),
       cookMinutes: z.number().int().nonnegative(),
       servings: z.number().int().positive(),
-      ingredientGroups: z
-        .array(z.object({ heading: z.string().nullish(), lines: z.array(ingredientLine).min(1) }))
-        .min(1),
-      stepGroups: z
-        .array(z.object({ heading: z.string().nullish(), steps: z.array(nonEmpty).min(1) }))
-        .min(1),
-      completeThePlatter: z
-        .array(reference('recipes'))
-        .max(4)
-        .refine((picks) => picks.length === 0 || picks.length >= 2, 'Pick 2 to 4 dishes, or none')
-        .default([]),
+      // Written as plain text in the editor, read into groups here (see src/lib/recipe-text.ts).
+      ingredients: nonEmpty
+        .transform(parseIngredients)
+        .refine((groups) => groups.length > 0, 'Add at least one ingredient'),
+      method: nonEmpty.transform(parseMethod).refine((groups) => groups.length > 0, 'Add at least one step'),
+      // Dishes that go with this one, in the author's order. No limit.
+      completeThePlatter: z.array(reference('recipes')).default([]),
       publishedDate: z.coerce.date(),
       updatedDate: z.coerce.date().nullish(),
       draft: z.boolean().default(true),
@@ -53,7 +45,9 @@ const platters = defineCollection({
       photo: image(),
       photoAlt: nonEmpty,
       intro: nonEmpty,
-      recipes: z.array(reference('recipes')).min(4).max(5),
+      // In serving order. No upper limit: a festival thali can have a dozen dishes.
+      recipes: z.array(reference('recipes')).min(1, 'Pick at least one dish'),
+      draft: z.boolean().default(true),
     }),
 });
 

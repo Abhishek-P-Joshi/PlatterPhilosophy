@@ -1,0 +1,46 @@
+---
+// "We're still cooking" panel for a category or tag with no recipes yet.
+import { categories } from '../data/taxonomy';
+
+interface Props {
+  /** e.g. "no rice recipes here yet" */
+  message: string;
+  exclude?: string;
+}
+const { message, exclude } = Astro.props;
+---
+<section class="empty" aria-labelledby="empty-heading">
+  <h2 id="empty-heading">We're still cooking</h2>
+  <p>There are {message}. In the meantime, try a category:</p>
+  <ul class="chip-row">
+    {categories.filter((c) => c.value !== exclude).map((c) => (
+      <li><a class="chip" href={`/category/${c.value}/`}>{c.label}</a></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .empty {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: var(--space-6);
+    border-radius: 16px;
+    background: var(--color-panel);
+    text-align: center;
+  }
+  .empty h2 {
+    font-size: 1.75rem;
+  }
+  .empty p {
+    margin: var(--space-3) 0 var(--space-5);
+    color: var(--color-text-muted);
+  }
+  .chip-row {
+    justify-content: center;
+  }
+  @media (max-width: 40rem) {
+    .empty {
+      padding: var(--space-5) var(--space-4);
+    }
+  }
+</style>

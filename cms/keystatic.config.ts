@@ -2,7 +2,7 @@
 // All Keystatic-specific code lives in this folder (plus the root re-export and the
 // keystatic() integration in astro.config.mjs), so the CMS can be swapped later.
 import { collection, config, fields, singleton } from '@keystatic/core';
-import { categories, tags, units } from '../src/data/taxonomy';
+import { categories, tags } from '../src/data/taxonomy';
 
 // Local mode in dev (writes files on disk). GitHub mode once deployed, set by env var.
 const storage =
@@ -22,23 +22,6 @@ const photoFields = {
     validation: { isRequired: true },
   }),
 };
-
-const ingredientLine = fields.object({
-  quantity: fields.number({
-    label: 'Quantity',
-    description: 'Leave empty for lines like "Salt, to taste". Use decimals: 1.5 shows as 1½.',
-    step: 0.25,
-    validation: { min: 0 },
-  }),
-  unit: fields.select({
-    label: 'Unit',
-    options: [{ label: '—', value: '' }, ...units.map((u) => ({ label: u, value: u }))],
-    defaultValue: '',
-  }),
-  ingredient: fields.text({ label: 'Ingredient', validation: { isRequired: true } }),
-  preparation: fields.text({ label: 'Preparation', description: 'e.g. "washed and soaked 30 min"' }),
-  optional: fields.checkbox({ label: 'Optional', defaultValue: false }),
-});
 
 export default config({
   storage,
@@ -73,43 +56,30 @@ export default config({
           options: categories,
           defaultValue: categories[0].value,
         }),
-        tags: fields.multiselect({ label: 'Tags', options: tags }),
+        tags: fields.multiselect({
+          label: 'Tags',
+          description: '“Under 30 min” is added automatically when prep + cook time is 30 minutes or less.',
+          options: tags,
+        }),
         prepMinutes: fields.integer({ label: 'Prep time (minutes)', validation: { isRequired: true, min: 0 } }),
         cookMinutes: fields.integer({ label: 'Cook time (minutes)', validation: { isRequired: true, min: 0 } }),
         servings: fields.integer({ label: 'Servings', defaultValue: 4, validation: { isRequired: true, min: 1 } }),
-        ingredientGroups: fields.array(
-          fields.object({
-            heading: fields.text({ label: 'Group heading (optional)', description: 'e.g. "For the dough"' }),
-            lines: fields.array(ingredientLine, {
-              label: 'Ingredients',
-              itemLabel: (props) => {
-                const { quantity, unit, ingredient } = props.fields;
-                return [quantity.value, unit.value, ingredient.value].filter(Boolean).join(' ') || 'New ingredient';
-              },
-              validation: { length: { min: 1 } },
-            }),
-          }),
-          {
-            label: 'Ingredient groups',
-            itemLabel: (props) => props.fields.heading.value || 'Ingredients',
-            validation: { length: { min: 1 } },
-          },
-        ),
-        stepGroups: fields.array(
-          fields.object({
-            heading: fields.text({ label: 'Group heading (optional)' }),
-            steps: fields.array(fields.text({ label: 'Step', multiline: true, validation: { isRequired: true } }), {
-              label: 'Steps',
-              itemLabel: (props) => props.value.slice(0, 60) || 'New step',
-              validation: { length: { min: 1 } },
-            }),
-          }),
-          {
-            label: 'Step groups',
-            itemLabel: (props) => props.fields.heading.value || 'Method',
-            validation: { length: { min: 1 } },
-          },
-        ),
+        ingredients: fields.text({
+          label: 'Ingredients',
+          description:
+            'One per line, e.g. "1½ cups basmati rice, washed" or "Salt, to taste". Add "(optional)" at the end of optional ones. ' +
+            'To group them, put a heading ending in ":" on its own line, e.g. "For the dough:". Pasting a whole list works.',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        method: fields.text({
+          label: 'Method',
+          description:
+            'One step per line (or per paragraph). Numbers like "1." are optional: the site numbers the steps itself. ' +
+            'To group them, put a heading ending in ":" on its own line, e.g. "To cook:". Pasting the whole method works.',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
         notes: fields.markdoc({
           label: 'Notes',
           description: 'Substitutions, storage, tips.',
@@ -120,9 +90,8 @@ export default config({
           fields.relationship({ label: 'Dish', collection: 'recipes', validation: { isRequired: true } }),
           {
             label: 'Complete the platter',
-            description: 'Pick 2 to 4 dishes that go with this one, or leave empty.',
+            description: 'Dishes that go well with this one, in the order you want them shown. Optional, and as many as you like.',
             itemLabel: (props) => props.value ?? 'Pick a dish',
-            validation: { length: { max: 4 } },
           },
         ),
         publishedDate: fields.date({
@@ -138,16 +107,29 @@ export default config({
       slugField: 'title',
       path: 'src/content/platters/*/',
       format: { data: 'yaml' },
+      columns: ['title', 'draft'],
       schema: {
-        title: fields.slug({ name: { label: 'Title' }, slug: { label: 'Web address' } }),
+        title: fields.slug({
+          name: { label: 'Title' },
+          slug: {
+            label: 'Web address',
+            description: 'Set from the title. Do not change it after publishing — links to this platter would break.',
+          },
+        }),
+        draft: fields.checkbox({
+          label: 'Draft',
+          description: 'Drafts are not shown on the site. Untick when the platter is ready.',
+          defaultValue: true,
+        }),
         ...photoFields,
         intro: fields.text({ label: 'Intro', multiline: true, validation: { isRequired: true } }),
         recipes: fields.array(
           fields.relationship({ label: 'Dish', collection: 'recipes', validation: { isRequired: true } }),
           {
             label: 'Dishes, in serving order',
+            description: 'As many as the platter has. Draft recipes are left out on the live site until they are published.',
             itemLabel: (props) => props.value ?? 'Pick a dish',
-            validation: { length: { min: 4, max: 5 } },
+            validation: { length: { min: 1 } },
           },
         ),
       },

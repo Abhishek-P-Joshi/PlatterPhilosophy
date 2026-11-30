@@ -1,0 +1,39 @@
+---
+// All curated platters: whole menus such as a festival thali.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ListingHead from '../../components/ListingHead.astro';
+import Tile from '../../components/Tile.astro';
+import TileGrid from '../../components/TileGrid.astro';
+import EmptyListing from '../../components/EmptyListing.astro';
+import { dishCountLabel, getPlattersWithDishes } from '../../lib/recipes';
+
+const platters = await getPlattersWithDishes();
+const count = (n: number) => `${n} ${n === 1 ? 'platter' : 'platters'}`;
+---
+<Base title="Platters" description="Curated platters from Platter Philosophy: whole menus of dishes that belong together.">
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Platters', href: '/platters/' }]} />
+    <ListingHead kicker="Curated" title="Platters">
+      {platters.length > 0 ? count(platters.length) : 'New platters coming soon'}
+    </ListingHead>
+    {platters.length > 0 ? (
+      <TileGrid>
+        {platters.map(({ platter, dishes }, i) => (
+          <li>
+            <Tile
+              href={`/platters/${platter.id}/`}
+              title={platter.data.title}
+              photo={platter.data.photo}
+              photoAlt={platter.data.photoAlt}
+              meta={dishCountLabel(dishes.length)}
+              loading={i < 4 ? 'eager' : 'lazy'}
+            />
+          </li>
+        ))}
+      </TileGrid>
+    ) : (
+      <EmptyListing message="no platters here yet" />
+    )}
+  </div>
+</Base>

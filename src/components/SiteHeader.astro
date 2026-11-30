@@ -11,6 +11,8 @@ interface Props {
 }
 const { showBrand = true, currentCategory } = Astro.props;
 // "page" only on the category page itself; on a recipe page the category is just the current section.
+const path = Astro.url.pathname;
+const platters = path === '/platters/' ? 'page' : path.startsWith('/platters/') ? 'true' : undefined;
 const current = (slug: string) =>
   slug !== currentCategory ? undefined : Astro.url.pathname === `/category/${slug}/` ? 'page' : 'true';
 ---
@@ -25,6 +27,7 @@ const current = (slug: string) =>
             <a href={`/category/${c.value}/`} aria-current={current(c.value)}>{c.label}</a>
           </li>
         ))}
+        <li class="nav-platters"><a href="/platters/" aria-current={platters}>Platters</a></li>
       </ul>
     </nav>
 
@@ -46,6 +49,7 @@ const current = (slug: string) =>
             </li>
           ))}
         </ul>
+        <a class="menu-platters" href="/platters/" aria-current={platters}>Curated platters <span aria-hidden="true">→</span></a>
       </nav>
     </details>
   </div>
@@ -133,6 +137,23 @@ const current = (slug: string) =>
     background: currentColor;
   }
 
+  .nav-platters {
+    margin-left: var(--space-2);
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--color-rule);
+  }
+  .menu-platters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    margin-top: var(--space-3);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-style: italic;
+    color: var(--color-accent);
+  }
   .icon-btn {
     display: inline-flex;
     align-items: center;

@@ -1,0 +1,487 @@
+---
+// One curated platter, designed as a served spread rather than a recipe:
+//   1. The thali: a round plate with each dish as a bowl around the rim and the platter photo in the middle.
+//   2. The menu card: dishes in serving order, grouped into courses (runs of the same category).
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Ornament from '../../components/Ornament.astro';
+import { categories } from '../../data/taxonomy';
+import { formatMinutes } from '../../lib/ingredients';
+import { dishCountLabel, getPlattersWithDishes } from '../../lib/recipes';
+
+export async function getStaticPaths() {
+  return (await getPlattersWithDishes()).map(({ platter, dishes }) => ({
+    params: { slug: platter.id },
+    props: { platter, dishes },
+  }));
+}
+
+const { platter, dishes } = Astro.props;
+const p = platter.data;
+const categoryLabel = (slug: string) => categories.find((c) => c.value === slug)!.label;
+const totalTime = (d: (typeof dishes)[number]) => formatMinutes(d.data.prepMinutes + d.data.cookMinutes);
+
+// Plate geometry, as fractions of the plate's width. Bowls sit on a ring around the centre photo,
+// sized so neighbours don't touch. The plate shows up to 12 bowls; the menu card always lists every dish.
+const MAX_BOWLS = 12;
+const bowls = dishes.slice(0, MAX_BOWLS);
+const RING = 0.37;
+const bowlSize = Math.min(0.22, bowls.length < 2 ? 0.22 : 0.9 * 2 * RING * Math.sin(Math.PI / bowls.length));
+const centreSize = 2 * (RING - bowlSize / 2) - 0.05;
+const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
+const bowlStyle = (i: number) => {
+  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / bowls.length;
+  return `left:${pct(0.5 + RING * Math.cos(angle))};top:${pct(0.5 + RING * Math.sin(angle))};width:${pct(bowlSize)}`;
+};
+const extra = dishes.length - bowls.length;
+
+// Courses: consecutive dishes of the same category, so the author's serving order is kept.
+const courses: { label: string; items: { dish: (typeof dishes)[number]; n: number }[] }[] = [];
+dishes.forEach((dish, i) => {
+  const label = categoryLabel(dish.data.category);
+  const last = courses.at(-1);
+  if (last?.label === label) last.items.push({ dish, n: i + 1 });
+  else courses.push({ label, items: [{ dish, n: i + 1 }] });
+});
+const courseCount = `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}`;
+---
+<Base title={p.title} description={p.intro}>
+  <section class="spread" aria-labelledby="platter-title">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Platters', href: '/platters/' },
+          { label: p.title, href: `/platters/${platter.id}/` },
+        ]}
+      />
+      <div class="spread-grid">
+        <div class="spread-text">
+          {p.draft && <p class="draft-flag">Draft: only visible in local preview</p>}
+          <p class="kicker">Curated platter</p>
+          <h1 id="platter-title">{p.title}</h1>
+          <p class="intro">{p.intro}</p>
+          <p class="stats">
+            <span>{dishCountLabel(dishes.length)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{courseCount}</span>
+          </p>
+          <a class="to-menu" href="#menu">
+            See the menu
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>
+          </a>
+        </div>
+
+        <div class="plate-wrap">
+          <div class="plate">
+            <div class="centre" style={`width:${pct(centreSize)}`}>
+              <Picture
+                src={p.photo}
+                alt={p.photoAlt}
+                widths={[320, 480, 720, 960]}
+                sizes="(min-width: 56rem) 300px, 50vw"
+                formats={['avif', 'webp']}
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+            {/* The bowls repeat the menu card's links, so they're hidden from screen readers and the tab order. */}
+            {bowls.map((d, i) => (
+              <a class="bowl" href={`/recipes/${d.id}/`} style={bowlStyle(i)} tabindex="-1" aria-hidden="true">
+                <Picture
+                  src={d.data.photo}
+                  alt=""
+                  widths={[160, 240, 320]}
+                  sizes="(min-width: 56rem) 120px, 22vw"
+                  formats={['avif', 'webp']}
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                />
+                <span class="bowl-label">{d.data.title}</span>
+              </a>
+            ))}
+          </div>
+          {extra > 0 && <p class="plate-more">+ {extra} more on the menu</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="container menu-wrap" aria-labelledby="menu-heading">
+    <div class="menu-card">
+      <header class="menu-head">
+        <p class="kicker">The menu</p>
+        <h2 id="menu-heading">{p.title}</h2>
+        <div class="ornament-wrap"><Ornament /></div>
+        <p class="menu-note">In serving order</p>
+      </header>
+
+      {courses.map((course) => (
+        <div class="course">
+          <h3>{course.label}</h3>
+          <ol role="list">
+            {course.items.map(({ dish, n }) => (
+              <li>
+                <a href={`/recipes/${dish.id}/`} class="item">
+                  <span class="item-num" aria-hidden="true">{n}</span>
+                  <Picture
+                    src={dish.data.photo}
+                    alt=""
+                    widths={[96, 160]}
+                    sizes="4rem"
+                    formats={['avif', 'webp']}
+                    loading="lazy"
+                    class="item-photo"
+                  />
+                  <span class="item-name">{dish.data.title}</span>
+                  <span class="item-leader" aria-hidden="true"></span>
+                  <span class="item-time">{totalTime(dish)}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ── The spread: a full-width warm band, unlike any other page ── */
+  .spread {
+    background:
+      radial-gradient(ellipse at 75% 40%, rgb(255 255 255 / 0.55), transparent 60%),
+      var(--color-panel);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: var(--space-8);
+  }
+  .spread-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: var(--space-7);
+    padding-top: var(--space-5);
+  }
+  .draft-flag {
+    display: inline-block;
+    margin: 0 0 var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-chip);
+    color: var(--color-chip-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .kicker {
+    margin: 0 0 var(--space-3);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 1.5rem + 4.5vw, 5rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 72;
+  }
+  .intro {
+    max-width: 30rem;
+    margin: var(--space-5) 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+  .stats {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .to-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    margin-top: var(--space-6);
+    padding: 0 var(--space-5);
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .to-menu:hover {
+    background: var(--color-accent-hover);
+  }
+
+  /* ── The thali ── */
+  .plate-wrap {
+    width: 100%;
+    max-width: 36rem;
+    justify-self: center;
+  }
+  .plate {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #fff 0 62%, #f6f1ea 63% 66%, #fff 67% 93%, #efe7dc 94% 100%);
+    box-shadow:
+      0 2px 4px rgb(42 36 32 / 0.06),
+      0 24px 60px rgb(42 36 32 / 0.14),
+      inset 0 0 0 1px rgb(42 36 32 / 0.04);
+  }
+  .centre,
+  .bowl {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .centre {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 6px #fff, 0 6px 18px rgb(42 36 32 / 0.16);
+  }
+  .bowl {
+    translate: -50% -50%;
+    box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--color-rule), 0 6px 14px rgb(42 36 32 / 0.16);
+    transition: scale 0.2s ease, box-shadow 0.2s ease;
+  }
+  .centre :global(picture),
+  .bowl :global(picture) {
+    width: 100%;
+    height: 100%;
+  }
+  .centre :global(img),
+  .bowl :global(img) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-tile-fallback);
+  }
+  .bowl:hover {
+    z-index: 2;
+    scale: 1.12;
+    box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--color-accent), 0 10px 22px rgb(42 36 32 / 0.2);
+  }
+  .bowl-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.5rem);
+    translate: -50% 0;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-text);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .bowl:hover .bowl-label {
+    opacity: 1;
+  }
+  .plate-more {
+    margin: var(--space-4) 0 0;
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  /* ── The menu card ── */
+  .menu-wrap {
+    margin-top: calc(-1 * var(--space-6));
+  }
+  .menu-card {
+    position: relative;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-7) var(--space-6);
+    background: var(--color-surface);
+    border-radius: 4px;
+    box-shadow: var(--shadow-tile), 0 18px 40px rgb(42 36 32 / 0.07);
+  }
+  /* A thin inner frame, like a printed menu. */
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    inset: 0.75rem;
+    border: 1px solid var(--color-rule-strong);
+    pointer-events: none;
+  }
+  .menu-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: var(--space-5);
+  }
+  .menu-head h2 {
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .ornament-wrap {
+    margin-block: var(--space-4) var(--space-2);
+  }
+  .menu-note {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+  .course + .course {
+    margin-top: var(--space-5);
+  }
+  .course h3 {
+    margin-bottom: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--color-accent);
+  }
+  .course ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2);
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .item:hover {
+    background: var(--color-surface-soft);
+  }
+  .item:hover .item-name {
+    color: var(--color-accent);
+  }
+  .item-num {
+    flex: none;
+    width: 1.5rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+  .item :global(.item-photo) {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-tile-fallback);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--color-rule);
+  }
+  .item-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .item-leader {
+    flex: 1;
+    min-width: var(--space-4);
+    border-bottom: 1.5px dotted var(--color-rule-strong);
+    translate: 0 0.35rem;
+  }
+  .item-time {
+    flex: none;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Smaller screens: plate on top, text centred ── */
+  @media (max-width: 56rem) {
+    .spread-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+    .plate-wrap {
+      order: -1;
+      max-width: 28rem;
+    }
+    .spread-text {
+      text-align: center;
+    }
+    .intro {
+      margin-inline: auto;
+    }
+    .stats {
+      justify-content: center;
+    }
+  }
+  @media (max-width: 40rem) {
+    .spread {
+      padding-bottom: var(--space-7);
+    }
+    .intro {
+      font-size: 1.1875rem;
+    }
+    .bowl {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--color-rule), 0 4px 10px rgb(42 36 32 / 0.16);
+    }
+    .bowl-label {
+      display: none;
+    }
+    .menu-wrap {
+      padding-inline: var(--space-3);
+    }
+    .menu-card {
+      padding: var(--space-6) var(--space-4) var(--space-5);
+    }
+    .menu-card::before {
+      inset: 0.5rem;
+    }
+    .item-name {
+      font-size: 1.0625rem;
+    }
+    .item :global(.item-photo) {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bowl,
+    .bowl-label {
+      transition: none;
+    }
+    .bowl:hover {
+      scale: none;
+    }
+  }
+
+  /* Print just the menu card. */
+  @media print {
+    .spread {
+      display: none;
+    }
+    .menu-wrap {
+      margin: 0;
+    }
+    .menu-card {
+      box-shadow: none;
+    }
+  }
+</style>

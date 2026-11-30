@@ -1,0 +1,43 @@
+---
+// Tag page: every recipe with this tag, from all categories. Filters (by category) appear above 10 recipes.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ListingHead from '../../components/ListingHead.astro';
+import RecipeListing from '../../components/RecipeListing.astro';
+import EmptyListing from '../../components/EmptyListing.astro';
+import { allTags, categories, tagsFor } from '../../data/taxonomy';
+import { getVisibleRecipes, recipeCountLabel } from '../../lib/recipes';
+
+// Every tag gets a page, including unused ones.
+export function getStaticPaths() {
+  return allTags.map((tag) => ({ params: { slug: tag.value }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const recipes = (await getVisibleRecipes()).filter((r) => tagsFor(r.data).includes(tag.value));
+const categoryLabel = (slug: string) => categories.find((c) => c.value === slug)!.label;
+const description =
+  recipes.length > 0
+    ? `${tag.label} recipes from Platter Philosophy: ${recipes.slice(0, 3).map((r) => r.data.title).join(', ')}${recipes.length > 3 ? ' and more' : ''}.`
+    : `${tag.label} recipes from Platter Philosophy, coming soon.`;
+const lower = tag.label.charAt(0).toLowerCase() + tag.label.slice(1);
+---
+<Base title={`${tag.label} recipes`} description={description}>
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: tag.label, href: `/tags/${tag.value}/` }]} />
+    <ListingHead kicker="Tag" title={tag.label}>
+      {recipes.length > 0 ? recipeCountLabel(recipes.length) : 'New recipes coming soon'}
+    </ListingHead>
+    {recipes.length > 0 ? (
+      <RecipeListing
+        label={`${tag.label} recipes`}
+        recipes={recipes}
+        filterOptions={categories}
+        filterValues={(r) => [r.data.category]}
+        tileKicker={(r) => categoryLabel(r.data.category)}
+      />
+    ) : (
+      <EmptyListing message={`no “${lower}” recipes yet`} />
+    )}
+  </div>
+</Base>

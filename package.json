@@ -11,6 +11,7 @@
     "dev:lan": "astro dev --host",
     "dev:cms": "astro dev --config astro.cms.config.mjs",
     "build": "astro build",
+    "build:drafts": "SHOW_DRAFTS=1 astro build",
     "build:cms": "astro build --config astro.cms.config.mjs",
     "preview": "astro preview",
     "check": "astro check",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^24.19.4",
+    "pagefind": "^1.6.0",
     "typescript": "^6.0.3"
   }
 }

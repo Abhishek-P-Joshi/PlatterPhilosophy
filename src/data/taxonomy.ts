@@ -13,12 +13,27 @@ export const categories = [
   { value: 'drinks', label: 'Drinks' },
 ] as const;
 
+// Tags the author picks in the editor.
 export const tags = [
   { value: 'breakfast', label: 'Breakfast' },
   { value: 'snack', label: 'Snack' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
+  { value: 'lunch-and-dinner', label: 'Lunch & Dinner' },
+  { value: 'festive', label: 'Festive' },
+  { value: 'no-onion-garlic', label: 'No onion, no garlic' },
 ] as const;
+
+// Added automatically from prep + cook time, so it can't go out of date. Not in the editor.
+export const QUICK_MINUTES = 30;
+export const quickTag = { value: 'under-30-min', label: 'Under 30 min' } as const;
+
+/** Every tag a recipe can show, in display order: the picked ones, then Under 30 min. */
+export const allTags = [...tags, quickTag] as const;
+
+/** A recipe's tags, including Under 30 min when it applies. */
+export const tagsFor = (r: { tags: readonly string[]; prepMinutes: number; cookMinutes: number }): string[] => [
+  ...r.tags,
+  ...(r.prepMinutes + r.cookMinutes <= QUICK_MINUTES ? [quickTag.value] : []),
+];
 
 export const units = [
   'g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pinch', 'piece', 'clove', 'sprig', 'inch',

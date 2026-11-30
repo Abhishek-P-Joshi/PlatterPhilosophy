@@ -1,0 +1,101 @@
+---
+// Recipe tile grid with optional filter chips, shared by the category and tag pages.
+// Chips appear once there are more than FILTER_THRESHOLD recipes and they filter on the page;
+// without JS every recipe shows. The count lives in ListingHead ([data-count]).
+import type { CollectionEntry } from 'astro:content';
+import Tile from './Tile.astro';
+import TileGrid from './TileGrid.astro';
+import { formatMinutes } from '../lib/ingredients';
+
+const FILTER_THRESHOLD = 10;
+
+type Recipe = CollectionEntry<'recipes'>;
+interface Props {
+  label: string;
+  recipes: Recipe[];
+  /** The values a recipe can be filtered by, in display order. */
+  filterOptions: readonly { value: string; label: string }[];
+  /** Which of those values a recipe has. */
+  filterValues: (recipe: Recipe) => string[];
+  /** Extra text before the time on each tile, e.g. the category on tag pages. */
+  tileKicker?: (recipe: Recipe) => string;
+}
+const { label, recipes, filterOptions, filterValues, tileKicker } = Astro.props;
+const used = filterOptions.filter((o) => recipes.some((r) => filterValues(r).includes(o.value)));
+const showFilters = recipes.length > FILTER_THRESHOLD && used.length > 1;
+const total = (r: Recipe) => formatMinutes(r.data.prepMinutes + r.data.cookMinutes);
+---
+<section aria-label={label}>
+  {showFilters && (
+    <div class="filters" data-filters hidden>
+      <span class="filters-label" id="filter-label">Show</span>
+      <div class="chip-row" role="group" aria-labelledby="filter-label">
+        <button type="button" class="chip" data-filter="" aria-pressed="true">All</button>
+        {used.map((o) => (
+          <button type="button" class="chip" data-filter={o.value} aria-pressed="false">{o.label}</button>
+        ))}
+      </div>
+    </div>
+  )}
+  <TileGrid>
+    {recipes.map((r, i) => (
+      <li data-filter-values={filterValues(r).join(' ')}>
+        <Tile
+          href={`/recipes/${r.id}/`}
+          title={r.data.title}
+          photo={r.data.photo}
+          photoAlt={r.data.photoAlt}
+          meta={tileKicker ? `${tileKicker(r)} · ${total(r)}` : total(r)}
+          loading={i < 4 ? 'eager' : 'lazy'}
+        />
+      </li>
+    ))}
+  </TileGrid>
+</section>
+
+{showFilters && (
+  <script>
+    import { recipeCountLabel } from '../lib/labels';
+    const bar = document.querySelector<HTMLElement>('[data-filters]');
+    if (bar) {
+      bar.hidden = false;
+      const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+      const tiles = [...document.querySelectorAll<HTMLElement>('li[data-filter-values]')];
+      const count = document.querySelector('[data-count]')!;
+      chips.forEach((chip) =>
+        chip.addEventListener('click', () => {
+          const value = chip.dataset.filter!;
+          chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+          let shown = 0;
+          tiles.forEach((tile) => {
+            const match = !value || tile.dataset.filterValues!.split(' ').includes(value);
+            tile.hidden = !match;
+            if (match) shown++;
+          });
+          const all = recipeCountLabel(tiles.length);
+          count.textContent = value ? `${shown} of ${all}` : all;
+        }),
+      );
+    }
+  </script>
+)}
+
+<style>
+  .filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filters-label {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+  :global(li[data-filter-values][hidden]) {
+    display: none;
+  }
+</style>

@@ -1,0 +1,366 @@
+---
+// Search across all recipes, using the static Pagefind index built after `astro build`.
+// Supports /search/?q=… so links (and the form without JS) can open a search directly.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ListingHead from '../components/ListingHead.astro';
+import { allTags } from '../data/taxonomy';
+---
+<Base title="Search" description="Search every recipe on Platter Philosophy.">
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Search', href: '/search/' }]} />
+    <ListingHead kicker="Search" title="Find a recipe">
+      <span data-status>Search by dish, ingredient or method</span>
+    </ListingHead>
+
+    <form class="search-form" role="search" action="/search/" method="get" data-search-form>
+      <label for="q" class="visually-hidden">Search recipes</label>
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" name="q" type="search" placeholder="Try “paneer” or “lentils”" autocomplete="off" enterkeyhint="search" />
+      <button type="submit" class="btn-search">Search</button>
+    </form>
+
+    <noscript>
+      <p class="notice">Search needs JavaScript. You can still browse by category from the menu.</p>
+    </noscript>
+
+    <div class="filters" data-filters hidden>
+      <span class="filters-label" id="filter-label">Category</span>
+      <div class="chip-row" role="group" aria-labelledby="filter-label" data-filter-chips></div>
+    </div>
+
+    <ol class="results" data-results></ol>
+    <div class="more-wrap">
+      <button type="button" class="btn-more" data-more hidden>Show more results</button>
+    </div>
+
+    <section class="browse" data-browse aria-labelledby="browse-heading">
+      <h2 id="browse-heading">Or browse by tag</h2>
+      <ul class="chip-row">
+        {allTags.map((t) => <li><a class="chip" href={`/tags/${t.value}/`}>{t.label}</a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Result = {
+    url: string;
+    excerpt: string;
+    meta: { title?: string; image?: string; category?: string; time?: string };
+  };
+  type Counts = Record<string, Record<string, number>>;
+  type Search = { results: { data: () => Promise<Result> }[]; filters: Counts; totalFilters: Counts };
+  type Pagefind = {
+    options: (o: object) => Promise<void>;
+    debouncedSearch: (q: string, o?: object, ms?: number) => Promise<Search | null>;
+  };
+
+  const PAGE = 12;
+  const form = document.querySelector<HTMLFormElement>('[data-search-form]')!;
+  const input = form.querySelector('input')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const list = document.querySelector<HTMLOListElement>('[data-results]')!;
+  const more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const filterBar = document.querySelector<HTMLElement>('[data-filters]')!;
+  const chipBox = document.querySelector<HTMLElement>('[data-filter-chips]')!;
+  const browse = document.querySelector<HTMLElement>('[data-browse]')!;
+  const defaultStatus = status.textContent;
+
+  let category = '';
+  let current: Search | null = null;
+  let shown = 0;
+
+  // Pagefind's excerpts escape page text and add <mark> around matches. Keep only those tags.
+  const safeExcerpt = (html: string) => html.replace(/<(?!\/?mark>)[^>]*>/g, '');
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  const renderResult = (r: Result) => {
+    const li = el('li');
+    const a = el('a', 'result');
+    a.href = r.url;
+    if (r.meta.image) {
+      const img = el('img', 'result-photo');
+      img.src = r.meta.image;
+      img.alt = '';
+      img.width = 240;
+      img.height = 180;
+      img.loading = 'lazy';
+      a.append(img);
+    }
+    const body = el('span', 'result-body');
+    body.append(el('span', 'result-title', r.meta.title ?? r.url));
+    const metaText = [r.meta.category, r.meta.time].filter(Boolean).join(' · ');
+    if (metaText) body.append(el('span', 'result-meta', metaText));
+    const excerpt = el('span', 'result-excerpt');
+    excerpt.innerHTML = safeExcerpt(r.excerpt);
+    body.append(excerpt);
+    a.append(body);
+    li.append(a);
+    return li;
+  };
+
+  const showMore = async () => {
+    if (!current) return;
+    const batch = await Promise.all(current.results.slice(shown, shown + PAGE).map((r) => r.data()));
+    list.append(...batch.map(renderResult));
+    shown += batch.length;
+    more.hidden = shown >= current.results.length;
+  };
+
+  const renderChips = (counts: Record<string, number>) => {
+    const names = Object.keys(counts).filter((n) => counts[n] > 0).sort();
+    filterBar.hidden = names.length < 2 && !category;
+    chipBox.replaceChildren(
+      ...['', ...names].map((name) => {
+        const chip = el('button', 'chip', name ? `${name} (${counts[name]})` : 'All');
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', String(name === category));
+        chip.addEventListener('click', () => {
+          category = name;
+          run();
+        });
+        return chip;
+      }),
+    );
+  };
+
+  const syncUrl = (q: string) => {
+    const url = new URL(location.href);
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  };
+
+  let pagefind: Pagefind | null = null;
+
+  const run = async () => {
+    const q = input.value.trim();
+    syncUrl(q);
+    if (!q) {
+      current = null;
+      category = '';
+      list.replaceChildren();
+      more.hidden = true;
+      filterBar.hidden = true;
+      browse.hidden = false;
+      status.textContent = defaultStatus;
+      return;
+    }
+    if (!pagefind) return;
+    const search = await pagefind.debouncedSearch(q, category ? { filters: { category } } : {}, 200);
+    if (!search) return; // A newer search replaced this one.
+    current = search;
+    shown = 0;
+    list.replaceChildren();
+    browse.hidden = search.results.length > 0;
+    // totalFilters (counts ignoring the chosen category) is only filled in when a filter is set.
+    renderChips((category ? search.totalFilters : search.filters).category ?? {});
+    const n = search.results.length;
+    status.textContent =
+      n === 0 ? `No recipes found for “${q}”` : `${n} ${n === 1 ? 'recipe' : 'recipes'} for “${q}”${category ? ` in ${category}` : ''}`;
+    await showMore();
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+  });
+  input.addEventListener('input', () => {
+    category = '';
+    run();
+  });
+  more.addEventListener('click', showMore);
+
+  const initial = new URLSearchParams(location.search).get('q') ?? '';
+  input.value = initial;
+  if (!initial) input.focus();
+
+  try {
+    // A runtime URL, so Vite doesn't try to bundle the index (it only exists after a build).
+    const url = '/pagefind/pagefind.js';
+    pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+    await pagefind.options({ excerptLength: 24 });
+    if (initial) run();
+  } catch {
+    status.textContent = import.meta.env.DEV
+      ? 'Search isn’t set up in dev yet: run “npm run build:drafts” once, then reload.'
+      : 'Search isn’t available right now. Please try again later.';
+    form.querySelectorAll('input, button').forEach((c) => c.setAttribute('disabled', ''));
+  }
+</script>
+
+<style>
+  .search-form {
+    position: relative;
+    display: flex;
+    gap: var(--space-2);
+    max-width: 40rem;
+    margin: 0 auto var(--space-6);
+  }
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+  .search-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0 var(--space-4) 0 2.85rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .search-form input:focus-visible {
+    outline-offset: 2px;
+  }
+  .btn-search,
+  .btn-more {
+    min-height: 3.25rem;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-more {
+    border: 1px solid var(--color-rule-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  [disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .notice {
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    max-width: 48rem;
+    margin: 0 auto var(--space-5);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filters-label {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+
+  .results {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .results :global(.result) {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-tile);
+    text-decoration: none;
+  }
+  .results :global(.result:hover .result-title) {
+    color: var(--color-accent);
+  }
+  .results :global(.result-photo) {
+    flex: none;
+    width: 8.5rem;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    border-radius: calc(var(--radius-tile) - 4px);
+    object-fit: cover;
+    background: var(--color-tile-fallback);
+  }
+  .results :global(.result-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .results :global(.result-title) {
+    font-family: var(--font-serif);
+    font-size: var(--text-tile);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .results :global(.result-meta) {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+  .results :global(.result-excerpt) {
+    margin-top: var(--space-1);
+    font-size: var(--text-small);
+  }
+  .results :global(mark) {
+    background: none;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-5);
+  }
+  .more-wrap [hidden] {
+    display: none;
+  }
+
+  .browse {
+    max-width: 40rem;
+    margin: var(--space-6) auto 0;
+    text-align: center;
+  }
+  .browse[hidden] {
+    display: none;
+  }
+  .browse h2 {
+    margin-bottom: var(--space-4);
+    font-size: 1.375rem;
+  }
+  .browse .chip-row {
+    justify-content: center;
+  }
+
+  @media (max-width: 40rem) {
+    .btn-search {
+      display: none;
+    }
+    .results :global(.result-photo) {
+      width: 6rem;
+    }
+    .results :global(.result-excerpt) {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+</style>
