@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Raw Mango Chutney"
 intro: "Sweet, sour and gently spiced: raw mango with jaggery, coconut and methi."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 10

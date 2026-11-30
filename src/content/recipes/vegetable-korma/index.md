@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Vegetable Korma"
 intro: "Mixed vegetables in a fragrant coconut and cashew sauce. (Sample recipe for testing.)"
 category: curries
+cuisine: indian
 tags:
   - lunch-and-dinner
 prepMinutes: 20

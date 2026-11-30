@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Ambadi (Gongura) Chutney"
 intro: "Tangy ambadi leaves, also called gongura or roselle, ground with groundnuts, garlic and a little jaggery."
 category: chutneys
+cuisine: maharashtrian
 tags: []
 prepMinutes: 10
 cookMinutes: 15

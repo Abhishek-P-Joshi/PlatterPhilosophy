@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Curd Rice"
 intro: "Cooling rice and yoghurt with a mustard seed tempering. (Sample recipe for testing.)"
 category: rice
+cuisine: south-indian
 tags:
   - lunch-and-dinner
   - no-onion-garlic

@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Dal Tadka"
 intro: "Yellow lentils simmered soft and finished with a sizzling tadka of ghee, cumin and garlic. (Sample recipe for testing.)"
 category: curries
+cuisine: punjabi
 tags:
   - lunch-and-dinner
 prepMinutes: 10

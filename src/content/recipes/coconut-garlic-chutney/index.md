@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Coconut & Garlic Chutney"
 intro: "Looking for something to eat with hot rice? This chutney is a perfect fit for it."
 category: chutneys
+cuisine: maharashtrian
 tags: []
 prepMinutes: 10
 cookMinutes: 5

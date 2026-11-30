@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Chana Dal Chutney"
 intro: "Soaked chana dal ground with green chilli, coriander and tart raw mango."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 70

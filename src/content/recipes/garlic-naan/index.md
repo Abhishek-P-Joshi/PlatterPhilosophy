@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Garlic Naan"
 intro: "Soft, blistered naan brushed with garlic butter. (Sample recipe for testing.)"
 category: breads
+cuisine: punjabi
 tags:
   - lunch-and-dinner
 prepMinutes: 90

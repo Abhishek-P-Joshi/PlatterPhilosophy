@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Coriander Chutney"
 intro: "Bright green chutney of coriander, mint and green chilli. (Sample recipe for testing.)"
 category: chutneys
+cuisine: indian
 tags:
   - snack
   - no-onion-garlic

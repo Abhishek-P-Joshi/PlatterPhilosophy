@@ -4,7 +4,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingHead from '../../components/ListingHead.astro';
 import RecipeListing from '../../components/RecipeListing.astro';
 import EmptyListing from '../../components/EmptyListing.astro';
-import { allTags, categories, tagsFor } from '../../data/taxonomy';
+import { categories } from '../../data/taxonomy';
+import { getTaxonomy } from '../../lib/taxonomy';
 import { getVisibleRecipes, recipeCountLabel } from '../../lib/recipes';
 
 // Every category gets a page, including empty ones.
@@ -13,6 +14,7 @@ export function getStaticPaths() {
 }
 
 const { category } = Astro.props;
+const taxonomy = await getTaxonomy();
 const recipes = (await getVisibleRecipes()).filter((r) => r.data.category === category.value);
 const description =
   recipes.length > 0
@@ -29,8 +31,8 @@ const description =
       <RecipeListing
         label={`${category.label} recipes`}
         recipes={recipes}
-        filterOptions={allTags}
-        filterValues={(r) => tagsFor(r.data)}
+        filterOptions={taxonomy.tags}
+        filterValues={(r) => taxonomy.tagsFor(r.data).map((t) => t.value)}
       />
     ) : (
       <EmptyListing message={`no ${category.label.toLowerCase()} recipes here yet`} exclude={category.value} />

@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Kadhi Pakora"
 intro: "Tangy yoghurt and gram flour curry with soft onion fritters. (Sample recipe for testing.)"
 category: curries
+cuisine: punjabi
 tags:
   - lunch-and-dinner
 prepMinutes: 20

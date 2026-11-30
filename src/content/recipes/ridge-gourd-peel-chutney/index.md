@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Ridge Gourd Peel Chutney"
 intro: "Don’t throw away the ridge gourd peels: sautéed and ground with tamarind and jaggery, they make a delicious chutney."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 10

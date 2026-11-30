@@ -6,6 +6,7 @@ photoAlt: Placeholder image for Jeera Rice
 intro: >-
   Fragrant basmati rice tempered with cumin and ghee. Sample recipe for testing; replace with a real one.
 category: rice
+cuisine: indian
 tags:
   - lunch-and-dinner
   - no-onion-garlic

@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Green Tomato Chutney"
 intro: "Tangy green tomatoes balanced with jaggery and roasted groundnuts."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 10

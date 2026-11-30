@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Cauliflower Stem Chutney"
 intro: "Ever wonder what to do with leftover cauliflower stems? Think no further: this chutney is finger-licking good."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 10

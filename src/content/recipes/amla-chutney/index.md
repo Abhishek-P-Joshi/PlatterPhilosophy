@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Amla Chutney"
 intro: "Sour amla mellowed with coconut and jaggery, with a hint of methi."
 category: chutneys
+cuisine: maharashtrian
 tags:
   - no-onion-garlic
 prepMinutes: 10

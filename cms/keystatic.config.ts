@@ -2,7 +2,7 @@
 // All Keystatic-specific code lives in this folder (plus the root re-export and the
 // keystatic() integration in astro.config.mjs), so the CMS can be swapped later.
 import { collection, config, fields, singleton } from '@keystatic/core';
-import { categories, tags } from '../src/data/taxonomy';
+import { categories, quickTag } from '../src/data/taxonomy';
 
 // Local mode in dev (writes files on disk). GitHub mode once deployed, set by env var.
 const storage =
@@ -27,7 +27,7 @@ export default config({
   storage,
   ui: {
     brand: { name: 'Platter Philosophy' },
-    navigation: { Content: ['recipes', 'platters'], Site: ['home'] },
+    navigation: { Content: ['recipes', 'platters'], Lists: ['cuisines', 'tags'], Site: ['home'] },
   },
   collections: {
     recipes: collection({
@@ -35,7 +35,7 @@ export default config({
       slugField: 'title',
       path: 'src/content/recipes/*/',
       format: { contentField: 'notes' },
-      columns: ['title', 'category', 'draft'],
+      columns: ['title', 'category', 'cuisine', 'draft'],
       schema: {
         title: fields.slug({
           name: { label: 'Title' },
@@ -56,10 +56,16 @@ export default config({
           options: categories,
           defaultValue: categories[0].value,
         }),
-        tags: fields.multiselect({
+        cuisine: fields.relationship({
+          label: 'Cuisine',
+          description: 'Pick the most specific one, e.g. Maharashtrian rather than Indian. Add new ones under Lists → Cuisines.',
+          collection: 'cuisines',
+          validation: { isRequired: true },
+        }),
+        tags: fields.multiRelationship({
           label: 'Tags',
-          description: '“Under 30 min” is added automatically when prep + cook time is 30 minutes or less.',
-          options: tags,
+          description: `“${quickTag.label}” is added automatically when prep + cook time is 30 minutes or less. Add new tags under Lists → Tags.`,
+          collection: 'tags',
         }),
         prepMinutes: fields.integer({ label: 'Prep time (minutes)', validation: { isRequired: true, min: 0 } }),
         cookMinutes: fields.integer({ label: 'Cook time (minutes)', validation: { isRequired: true, min: 0 } }),
@@ -132,6 +138,44 @@ export default config({
             validation: { length: { min: 1 } },
           },
         ),
+      },
+    }),
+    cuisines: collection({
+      label: 'Cuisines',
+      slugField: 'name',
+      path: 'src/content/cuisines/*',
+      format: { data: 'yaml' },
+      columns: ['name', 'parent'],
+      schema: {
+        name: fields.slug({
+          name: { label: 'Name', description: 'e.g. Thai, or a region like Maharashtrian.' },
+          slug: {
+            label: 'Web address',
+            description: 'Set from the name. Do not change it later — links to this cuisine would break. Renaming is fine.',
+          },
+        }),
+        parent: fields.relationship({
+          label: 'Region of',
+          description:
+            'For a region only, e.g. Indian for Maharashtrian. Leave empty for a cuisine. Regions can’t have regions of their own.',
+          collection: 'cuisines',
+        }),
+      },
+    }),
+    tags: collection({
+      label: 'Tags',
+      slugField: 'name',
+      path: 'src/content/tags/*',
+      format: { data: 'yaml' },
+      columns: ['name'],
+      schema: {
+        name: fields.slug({
+          name: { label: 'Name', description: 'e.g. Festive.' },
+          slug: {
+            label: 'Web address',
+            description: 'Set from the name. Do not change it later — links to this tag would break. Renaming is fine.',
+          },
+        }),
       },
     }),
   },

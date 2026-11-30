@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Masala Chai"
 intro: "Milky spiced tea with ginger and cardamom. (Sample recipe for testing.)"
 category: drinks
+cuisine: indian
 tags:
   - breakfast
   - snack

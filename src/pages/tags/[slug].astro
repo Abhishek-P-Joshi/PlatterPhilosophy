@@ -5,16 +5,19 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingHead from '../../components/ListingHead.astro';
 import RecipeListing from '../../components/RecipeListing.astro';
 import EmptyListing from '../../components/EmptyListing.astro';
-import { allTags, categories, tagsFor } from '../../data/taxonomy';
+import { categories } from '../../data/taxonomy';
+import { getTaxonomy, type Tag } from '../../lib/taxonomy';
 import { getVisibleRecipes, recipeCountLabel } from '../../lib/recipes';
 
 // Every tag gets a page, including unused ones.
-export function getStaticPaths() {
-  return allTags.map((tag) => ({ params: { slug: tag.value }, props: { tag } }));
+export async function getStaticPaths() {
+  const { tags } = await getTaxonomy();
+  return tags.map((tag) => ({ params: { slug: tag.value }, props: { tag } }));
 }
 
-const { tag } = Astro.props;
-const recipes = (await getVisibleRecipes()).filter((r) => tagsFor(r.data).includes(tag.value));
+const { tag } = Astro.props as { tag: Tag };
+const { tagsFor } = await getTaxonomy();
+const recipes = (await getVisibleRecipes()).filter((r) => tagsFor(r.data).some((t) => t.value === tag.value));
 const categoryLabel = (slug: string) => categories.find((c) => c.value === slug)!.label;
 const description =
   recipes.length > 0

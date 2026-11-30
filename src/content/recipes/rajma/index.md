@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Rajma"
 intro: "Kidney beans in a thick, slow-cooked tomato gravy. Sunday lunch with rice. (Sample recipe for testing.)"
 category: curries
+cuisine: punjabi
 tags:
   - lunch-and-dinner
 prepMinutes: 10

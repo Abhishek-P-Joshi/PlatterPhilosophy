@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Pad Thai"
 intro: "A vegetarian take on the classic Thai street food favourite, with crispy tofu, rice noodles, a tangy-sweet tamarind sauce and plenty of fresh herbs. It’s egg-free and uses vegan fish sauce for an authentic flavour."
 category: noodles-and-pasta
+cuisine: thai
 tags:
   - lunch-and-dinner
 prepMinutes: 30

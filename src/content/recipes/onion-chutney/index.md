@@ -5,6 +5,7 @@ photo: photo.jpg
 photoAlt: "Placeholder photo for Onion Chutney"
 intro: "A punchy chutney of onion, garlic, roasted peanuts and tamarind."
 category: chutneys
+cuisine: maharashtrian
 tags: []
 prepMinutes: 10
 cookMinutes: 5

@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Tile from '../../components/Tile.astro';
 import TileGrid from '../../components/TileGrid.astro';
-import { allTags, categories, tagsFor } from '../../data/taxonomy';
+import { categories } from '../../data/taxonomy';
+import { getTaxonomy } from '../../lib/taxonomy';
 import { formatIngredient, formatMinutes } from '../../lib/ingredients';
 import { getVisibleRecipes, recipeTileMeta, visibleRecipesFrom } from '../../lib/recipes';
 
@@ -20,7 +21,9 @@ const { Content } = await render(recipe);
 const hasNotes = Boolean(recipe.body?.trim());
 
 const category = categories.find((c) => c.value === r.category)!;
-const tagLabels = allTags.filter((t) => tagsFor(r).includes(t.value));
+const taxonomy = await getTaxonomy();
+const tagLabels = taxonomy.tagsFor(r);
+const cuisine = taxonomy.cuisine(r.cuisine.id);
 const meta = [
   { label: 'Prep', value: formatMinutes(r.prepMinutes) },
   { label: 'Cook', value: formatMinutes(r.cookMinutes) },
@@ -53,6 +56,7 @@ const stepGroups = r.method.map((group) => {
     <span hidden data-pagefind-meta={`time:${formatMinutes(r.prepMinutes + r.cookMinutes)}`}></span>
     <span hidden data-pagefind-filter={`category:${category.label}`}></span>
     {tagLabels.map((t) => <span hidden data-pagefind-filter={`tag:${t.label}`}></span>)}
+    {[cuisine.parent, cuisine].filter((c) => c).map((c) => <span hidden data-pagefind-filter={`cuisine:${c!.label}`}></span>)}
 
     <div class="container crumbs" data-pagefind-ignore>
       <Breadcrumbs
@@ -89,13 +93,13 @@ const stepGroups = r.method.map((group) => {
           </div>
         ))}
       </dl>
-      {tagLabels.length > 0 && (
-        <ul class="chips" aria-label="Tags" data-pagefind-ignore>
-          {tagLabels.map((t) => (
-            <li><a href={`/tags/${t.value}/`}>{t.label}</a></li>
-          ))}
-        </ul>
-      )}
+      <ul class="chips" aria-label="Cuisine and tags">
+        {/* The cuisine is indexed, so searching "Maharashtrian" or "Thai" finds the recipe. */}
+        <li><a class="cuisine" href={`/cuisine/${cuisine.value}/`}>{cuisine.label}</a></li>
+        {tagLabels.map((t) => (
+          <li data-pagefind-ignore><a href={`/tags/${t.value}/`}>{t.label}</a></li>
+        ))}
+      </ul>
       <div class="actions" data-pagefind-ignore>
         <a class="btn btn-primary" href="#recipe">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>
@@ -386,6 +390,13 @@ const stepGroups = r.method.map((group) => {
   }
   .chips a:hover {
     background: #ead0c0;
+  }
+  .chips a.cuisine {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  .chips a.cuisine:hover {
+    background: var(--color-chip);
   }
 
   .actions {

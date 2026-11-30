@@ -7,6 +7,7 @@ intro: >-
   Paneer and potato dumplings in a creamy, mildly spiced gravy. (Sample recipe
   for testing.)
 category: curries
+cuisine: punjabi
 tags:
   - lunch-and-dinner
   - festive

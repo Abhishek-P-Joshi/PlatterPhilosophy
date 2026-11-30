@@ -2,7 +2,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { categorySlugs, tagSlugs, units, type CategorySlug } from './data/taxonomy';
+import { categorySlugs, units, type CategorySlug } from './data/taxonomy';
 import { KNOWN_UNITS, parseIngredients, parseMethod } from './lib/recipe-text';
 
 // The text parser must know every spelling of every unit in the taxonomy.
@@ -20,7 +20,11 @@ const recipes = defineCollection({
       photoAlt: nonEmpty,
       intro: nonEmpty,
       category: z.enum(categorySlugs),
-      tags: z.array(z.enum(tagSlugs)).default([]),
+      // Must exist: deleting a cuisine that recipes use fails the build and names the recipes.
+      cuisine: reference('cuisines'),
+      // Tag slugs. Not references on purpose: deleting a tag in the editor quietly drops it
+      // from recipes (see src/lib/taxonomy.ts) instead of failing the build.
+      tags: z.array(z.string()).default([]),
       prepMinutes: z.number().int().nonnegative(),
       cookMinutes: z.number().int().nonnegative(),
       servings: z.number().int().positive(),
@@ -51,6 +55,18 @@ const platters = defineCollection({
     }),
 });
 
+// Editor-managed lists. The file name is the slug (used in URLs); the name is what shows.
+const tags = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/tags' }),
+  schema: z.object({ name: nonEmpty }),
+});
+
+// One level only: a cuisine (Indian) or a region within one (Maharashtrian → Indian).
+const cuisines = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/cuisines' }),
+  schema: z.object({ name: nonEmpty, parent: reference('cuisines').nullish() }),
+});
+
 // Homepage singleton: intro text and one required cover photo per category.
 const site = defineCollection({
   loader: glob({ pattern: 'home.yaml', base: './src/content/site' }),
@@ -65,4 +81,4 @@ const site = defineCollection({
   },
 });
 
-export const collections = { recipes, platters, site };
+export const collections = { recipes, platters, tags, cuisines, site };
