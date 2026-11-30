@@ -126,7 +126,8 @@ export function parseIngredients(text: string): IngredientGroup[] {
   return groups.filter((g) => g.lines.length > 0);
 }
 
-const STEP_NUMBER = /^(?:step\s*)?\d+\s*[.):-]\s*|^step\s*\d+\s+/i;
+// "1.", "1)", "1-", "1:", "Step 1". Not "2-3 minutes…" or "1.5 cups…": a digit right after the mark means it's a number.
+const STEP_NUMBER = /^(?:step\s*)?\d+\s*[.):-](?!\d)\s*|^step\s*\d+\s+/i;
 
 export function parseMethod(text: string): StepGroup[] {
   const all = lines(text);

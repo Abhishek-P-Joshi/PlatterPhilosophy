@@ -21,7 +21,10 @@ const { cuisine } = Astro.props as { cuisine: Cuisine };
 const { cuisineValuesFor } = await getTaxonomy();
 const all = await getVisibleRecipes();
 const recipes = all.filter((r) => cuisineValuesFor(r.data).includes(cuisine.value));
-const regionCount = (region: Cuisine) => all.filter((r) => r.data.cuisine.id === region.value).length;
+const regions = cuisine.regions.map((region) => ({
+  region,
+  count: all.filter((r) => cuisineValuesFor(r.data).includes(region.value)).length,
+}));
 
 const categoryLabel = (slug: string) => categories.find((c) => c.value === slug)!.label;
 const description =
@@ -46,11 +49,11 @@ const crumbs = [
       <nav class="regions" aria-labelledby="regions-label">
         <p class="regions-label" id="regions-label">Regions</p>
         <ul class="chip-row">
-          {cuisine.regions.map((region) => (
+          {regions.map(({ region, count }) => (
             <li>
               <a class="chip" href={`/cuisine/${region.value}/`}>
                 {region.label}
-                {regionCount(region) > 0 && <span class="region-count">{regionCount(region)}</span>}
+                {count > 0 && <span class="region-count">{count}</span>}
               </a>
             </li>
           ))}

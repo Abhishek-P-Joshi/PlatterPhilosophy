@@ -56,7 +56,6 @@ const stepGroups = r.method.map((group) => {
     <span hidden data-pagefind-meta={`time:${formatMinutes(r.prepMinutes + r.cookMinutes)}`}></span>
     <span hidden data-pagefind-filter={`category:${category.label}`}></span>
     {tagLabels.map((t) => <span hidden data-pagefind-filter={`tag:${t.label}`}></span>)}
-    {[cuisine.parent, cuisine].filter((c) => c).map((c) => <span hidden data-pagefind-filter={`cuisine:${c!.label}`}></span>)}
 
     <div class="container crumbs" data-pagefind-ignore>
       <Breadcrumbs

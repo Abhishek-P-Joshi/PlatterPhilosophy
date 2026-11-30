@@ -19,7 +19,7 @@ const cards = cuisines
   <div class="container">
     <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Cuisines', href: '/cuisine/' }]} />
     <ListingHead kicker="Browse by" title="Cuisine">
-      {`${cards.length} cuisines`}
+      {`${cards.length} ${cards.length === 1 ? 'cuisine' : 'cuisines'}`}
     </ListingHead>
 
     <ul class="cards">
