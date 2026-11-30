@@ -4,6 +4,7 @@
 
 export const categories = [
   { value: 'rice', label: 'Rice' },
+  { value: 'noodles-and-pasta', label: 'Noodles & Pasta' },
   { value: 'soups', label: 'Soups' },
   { value: 'starters', label: 'Starters' },
   { value: 'chutneys', label: 'Chutneys' },

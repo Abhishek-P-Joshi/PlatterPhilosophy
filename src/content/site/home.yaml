@@ -3,6 +3,9 @@ categoryCovers:
   rice:
     photo: ../../assets/category-covers/rice.jpg
     photoAlt: Placeholder cover for rice
+  noodles-and-pasta:
+    photo: ../../assets/category-covers/noodles-and-pasta.jpg
+    photoAlt: Placeholder cover for noodles and pasta
   soups:
     photo: ../../assets/category-covers/soups.jpg
     photoAlt: Placeholder cover for soups
