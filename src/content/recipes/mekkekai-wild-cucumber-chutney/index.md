@@ -13,7 +13,7 @@ cookMinutes: 5
 servings: 4
 ingredients: |
   For the chutney:
-  1 cup mekke kai
+  1 cup chopped mekke kai
   2-3 Garlic cloves
   1 tsp cumin seeds
   1/2 tsp red chilly powder
