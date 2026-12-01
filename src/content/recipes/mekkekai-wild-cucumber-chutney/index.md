@@ -1,8 +1,8 @@
 ---
-title: Mekkekai (Wild cucumber) Chuney
+title: Mekkekai (Wild cucumber) Chutney
 draft: false
 photo: photo.jpeg
-photoAlt: Placeholder photo for Mekkekai (Wild cucumber) Chuney
+photoAlt: Placeholder photo for Mekkekai (Wild cucumber) Chutney
 intro: Mekke kai wih cumin and garlic.
 category: chutneys
 cuisine: maharashtrian
