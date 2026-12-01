@@ -12,13 +12,13 @@ prepMinutes: 10
 cookMinutes: 5
 servings: 4
 ingredients: |
-  For the chutney
+  For the chutney:
   1 cup mekke kai
   2-3 Garlic cloves
   1 tspcumin seeds
   1/2 tsp red chilly powder
   salt to taste
-  For the tadka (tempering)
+  For the tadka (tempering):
   2 tsp oil
   ½ tsp cumin seeds
   ½ tsp mustard seeds
