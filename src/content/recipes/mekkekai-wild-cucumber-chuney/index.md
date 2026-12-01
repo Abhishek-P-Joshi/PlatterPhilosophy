@@ -1,6 +1,6 @@
 ---
 title: Mekkekai (Wild cucumber) Chuney
-draft: true
+draft: false
 photo: photo.jpeg
 photoAlt: Placeholder photo for Mekkekai (Wild cucumber) Chuney
 intro: Mekke kai wih cumin and garlic.
