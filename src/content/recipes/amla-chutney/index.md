@@ -28,7 +28,7 @@ ingredients: |-
   A few curry leaves
   A pinch of asafoetida (hing)
 method: >-
-  Prep: Chop he amla into smallpieces and remove the seeds aside.
+  Prep: Chop amla into small pieces and remove the seeds aside.
 
   Blend: Add all the chutney ingredients to a blender and grind.
 
