@@ -1,5 +1,5 @@
 ---
-title: "Raw Mango Chutney"
+title: Raw Mango Chutney
 draft: false
 intro: "Sweet, sour and gently spiced: raw mango with jaggery, coconut and methi."
 category: chutneys
@@ -13,7 +13,7 @@ ingredients: |-
   For the chutney:
   1 raw mango, shredded
   ½ cup jaggery
-  1 tsp methi seeds
+  1 tsp fenugreek seeds
   ½ cup coconut, shredded
   1 tsp red chilli powder
   Salt, to taste
@@ -24,9 +24,12 @@ ingredients: |-
   ½ tsp mustard seeds
   A few curry leaves
   A pinch of asafoetida (hing)
-method: |-
+method: >-
   Blend: Add all the chutney ingredients to a blender and grind.
-  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds, curry leaves and asafoetida. Pour this tadka over the chutney.
+
+  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds,
+  curry leaves and asafoetida. Pour this tadka over the chutney.
+
   Serve: Taste and adjust the seasoning with salt.
 completeThePlatter: []
 publishedDate: 2026-11-29

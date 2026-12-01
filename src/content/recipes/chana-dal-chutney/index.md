@@ -1,5 +1,5 @@
 ---
-title: "Chana Dal Chutney"
+title: Chana Dal Chutney
 draft: false
 intro: "Soaked chana dal ground with green chilli, coriander and tart raw mango."
 category: chutneys
@@ -11,7 +11,7 @@ cookMinutes: 5
 servings: 4
 ingredients: |-
   For the chutney:
-  Chana dal, soaked for 1–2 hours
+  1 cup Chana dal, soaked for 1–2 hours
   2–3 green chillies
   A handful of fresh coriander
   ½ raw mango, shredded
@@ -23,9 +23,13 @@ ingredients: |-
   ½ tsp mustard seeds
   A few curry leaves
   A pinch of asafoetida (hing)
-method: |-
-  Blend: Drain the chana dal. Add all the chutney ingredients to a blender and grind.
-  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds, curry leaves and asafoetida. Pour this tadka over the chutney.
+method: >-
+  Blend: Drain the chana dal. Add all the chutney ingredients to a blender and
+  grind.
+
+  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds,
+  curry leaves and asafoetida. Pour this tadka over the chutney.
+
   Serve: Taste and adjust the seasoning with salt.
 completeThePlatter: []
 publishedDate: 2026-11-29
