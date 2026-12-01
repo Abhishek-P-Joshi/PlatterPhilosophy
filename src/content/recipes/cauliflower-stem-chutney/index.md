@@ -32,10 +32,10 @@ method: >-
   Sauté: In a pan, heat 2–3 tsp oil and fry the cauliflower stems until soft.
   Set aside. Add another 2–3 tsp oil to the pan and fry the chillies.
 
-  Roast: In a pan roast groundnuts/seasameseeds.
+  Roast: In a pan roast groundnuts/sesame seeds.
 
-  Blend: Add everything from step 1 to a blender with the groundnuts, salt and
-  sugar, and grind.
+  Blend: Add everything from step 1 to a blender with the roasted groundnuts/
+  sesame seeds, salt and sugar, and grind.
 
   Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds,
   curry leaves and asafoetida. Pour this tadka over the chutney.
