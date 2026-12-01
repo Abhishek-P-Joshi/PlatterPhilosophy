@@ -16,6 +16,7 @@ ingredients: |-
   1 cup small amla
   ½ cup coconut, shredded
   1 tsp fenugeek seed powder
+  ½ tsp red chilly powder
   2 tsp jaggery
   A pinch of asafoetida (hing)
   Salt, to taste
@@ -27,6 +28,8 @@ ingredients: |-
   A few curry leaves
   A pinch of asafoetida (hing)
 method: >-
+  Prep: Chop he amla into smallpieces and remove the seeds aside.
+
   Blend: Add all the chutney ingredients to a blender and grind.
 
   Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds,
