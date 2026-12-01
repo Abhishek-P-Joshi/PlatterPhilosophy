@@ -1,8 +1,6 @@
 ---
 title: "Mint Chutney"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Mint Chutney"
 intro: "A fresh green chutney of mint and coriander with ginger, garlic and lime."
 category: chutneys
 cuisine: maharashtrian

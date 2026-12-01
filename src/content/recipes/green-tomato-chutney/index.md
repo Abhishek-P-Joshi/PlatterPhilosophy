@@ -1,8 +1,6 @@
 ---
 title: "Green Tomato Chutney"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Green Tomato Chutney"
 intro: "Tangy green tomatoes balanced with jaggery and roasted groundnuts."
 category: chutneys
 cuisine: maharashtrian

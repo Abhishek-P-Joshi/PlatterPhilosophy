@@ -1,8 +1,6 @@
 ---
 title: "Onion Chutney"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Onion Chutney"
 intro: "A punchy chutney of onion, garlic, roasted peanuts and tamarind."
 category: chutneys
 cuisine: maharashtrian

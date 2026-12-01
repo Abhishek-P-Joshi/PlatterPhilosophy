@@ -1,8 +1,6 @@
 ---
 title: "Thai Red Curry"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Thai Red Curry"
 intro: "A rich, creamy and fragrant Thai red curry with crispy tofu, colourful vegetables and a silky coconut sauce. It’s perfect over steamed jasmine rice."
 category: curries
 cuisine: thai

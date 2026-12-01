@@ -2,14 +2,13 @@
 // Recipe tile grid with optional filter chips, shared by the category and tag pages.
 // Chips appear once there are more than FILTER_THRESHOLD recipes and they filter on the page;
 // without JS every recipe shows. The count lives in ListingHead ([data-count]).
-import type { CollectionEntry } from 'astro:content';
 import Tile from './Tile.astro';
 import TileGrid from './TileGrid.astro';
 import { formatMinutes } from '../lib/ingredients';
+import type { Recipe } from '../lib/recipes';
 
 const FILTER_THRESHOLD = 10;
 
-type Recipe = CollectionEntry<'recipes'>;
 interface Props {
   label: string;
   recipes: Recipe[];

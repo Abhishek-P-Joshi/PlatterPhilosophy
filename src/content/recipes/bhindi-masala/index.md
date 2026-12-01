@@ -1,8 +1,6 @@
 ---
 title: "Bhindi Masala"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Bhindi Masala"
 intro: "Okra stir-fried until crisp at the edges, with onion, tomato and dry spices. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

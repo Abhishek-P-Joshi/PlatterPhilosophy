@@ -1,8 +1,6 @@
 ---
 title: "Chana Masala"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Chana Masala"
 intro: "Chickpeas in a tangy onion-tomato masala, sharpened with amchur. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

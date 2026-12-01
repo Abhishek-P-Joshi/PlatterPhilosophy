@@ -1,8 +1,6 @@
 ---
 title: Malai Kofta
 draft: true
-photo: photo.jpg
-photoAlt: Placeholder photo for Malai Kofta
 intro: >-
   Paneer and potato dumplings in a creamy, mildly spiced gravy. (Sample recipe
   for testing.)

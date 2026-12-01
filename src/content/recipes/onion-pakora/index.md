@@ -1,8 +1,6 @@
 ---
 title: "Onion Pakora"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Onion Pakora"
 intro: "Crisp onion fritters in spiced gram flour. Best with chai on a rainy day. (Sample recipe for testing.)"
 category: starters
 cuisine: indian

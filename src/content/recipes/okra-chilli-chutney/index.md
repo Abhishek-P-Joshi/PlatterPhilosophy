@@ -1,8 +1,6 @@
 ---
 title: "Okra & Chilli Chutney"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Okra & Chilli Chutney"
 intro: "This flavourful chutney is best paired with jowar bhakri or fresh, hot chapati or roti."
 category: chutneys
 cuisine: maharashtrian

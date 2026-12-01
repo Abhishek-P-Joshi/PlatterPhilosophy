@@ -1,8 +1,6 @@
 ---
 title: "Aloo Gobi"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Aloo Gobi"
 intro: "A dry curry of potatoes and cauliflower with turmeric and cumin. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

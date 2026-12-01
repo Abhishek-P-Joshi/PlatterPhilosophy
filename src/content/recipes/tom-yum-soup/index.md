@@ -1,8 +1,6 @@
 ---
 title: "Tom Yum Soup"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Tom Yum Soup"
 intro: "A light, aromatic and comforting Thai hot and sour soup, bursting with lemongrass, kaffir lime leaves, galangal and mushrooms. This vegetarian version uses tofu and vegan fish sauce for an authentic taste."
 category: soups
 cuisine: thai

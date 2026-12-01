@@ -1,8 +1,6 @@
 ---
 title: "Palak Paneer"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Palak Paneer"
 intro: "Cubes of paneer in a smooth, garlicky spinach gravy. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

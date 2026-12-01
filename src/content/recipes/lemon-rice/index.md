@@ -1,8 +1,6 @@
 ---
 title: "Lemon Rice"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Lemon Rice"
 intro: "South Indian tempered rice with lemon, peanuts and curry leaves. (Sample recipe for testing.)"
 category: rice
 cuisine: south-indian

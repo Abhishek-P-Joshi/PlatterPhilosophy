@@ -1,8 +1,6 @@
 ---
 title: "Aloo Paratha"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Aloo Paratha"
 intro: "Whole wheat flatbread stuffed with spiced potato, cooked with ghee. (Sample recipe for testing.)"
 category: breads
 cuisine: punjabi

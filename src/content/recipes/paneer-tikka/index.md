@@ -1,8 +1,6 @@
 ---
 title: "Paneer Tikka"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Paneer Tikka"
 intro: "Marinated paneer and peppers, grilled until charred at the edges. (Sample recipe for testing.)"
 category: starters
 cuisine: punjabi

@@ -16,8 +16,9 @@ const recipes = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: nonEmpty,
-      photo: image(),
-      photoAlt: nonEmpty,
+      // Optional: without a photo the site shows the category cover (src/lib/recipes.ts).
+      photo: image().nullish(),
+      photoAlt: z.string().trim().nullish(),
       intro: nonEmpty,
       category: z.enum(categorySlugs),
       // Must exist: deleting a cuisine that recipes use fails the build and names the recipes.
@@ -46,8 +47,9 @@ const platters = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: nonEmpty,
-      photo: image(),
-      photoAlt: nonEmpty,
+      // Optional: without a photo the site shows the first dish's photo (src/lib/recipes.ts).
+      photo: image().nullish(),
+      photoAlt: z.string().trim().nullish(),
       intro: nonEmpty,
       // In serving order. No upper limit: a festival thali can have a dozen dishes.
       recipes: z.array(reference('recipes')).min(1, 'Pick at least one dish'),

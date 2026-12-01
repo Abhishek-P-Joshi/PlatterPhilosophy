@@ -10,18 +10,18 @@ const storage =
     ? ({ kind: 'github', repo: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO } as const)
     : ({ kind: 'local' } as const);
 
-const photoFields = {
+// Both optional. Without a photo the site shows a placeholder: the category cover for a recipe,
+// the first dish's photo for a platter (see src/lib/recipes.ts).
+const photoFields = (placeholder: string) => ({
   photo: fields.image({
     label: 'Photo',
-    description: 'JPEG or PNG. On iPhone, photos are converted to JPEG when uploaded.',
-    validation: { isRequired: true },
+    description: `JPEG or PNG. On iPhone, photos are converted to JPEG when uploaded. Leave empty for now to show ${placeholder} instead.`,
   }),
   photoAlt: fields.text({
     label: 'Photo description',
-    description: 'Describe the photo for people who cannot see it, e.g. "Jeera rice in a steel bowl with fried cumin seeds".',
-    validation: { isRequired: true },
+    description: 'Describe the photo for people who cannot see it, e.g. "Jeera rice in a steel bowl with fried cumin seeds". Only needed when there is a photo.',
   }),
-};
+});
 
 export default config({
   storage,
@@ -49,7 +49,7 @@ export default config({
           description: 'Drafts are not shown on the site. Untick when the recipe is ready.',
           defaultValue: true,
         }),
-        ...photoFields,
+        ...photoFields('the category cover photo'),
         intro: fields.text({ label: 'Intro', description: 'One or two sentences.', multiline: true, validation: { isRequired: true } }),
         category: fields.select({
           label: 'Category',
@@ -127,7 +127,7 @@ export default config({
           description: 'Drafts are not shown on the site. Untick when the platter is ready.',
           defaultValue: true,
         }),
-        ...photoFields,
+        ...photoFields("the first dish's photo"),
         intro: fields.text({ label: 'Intro', multiline: true, validation: { isRequired: true } }),
         recipes: fields.array(
           fields.relationship({ label: 'Dish', collection: 'recipes', validation: { isRequired: true } }),

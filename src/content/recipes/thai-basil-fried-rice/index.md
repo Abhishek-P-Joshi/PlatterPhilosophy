@@ -1,8 +1,6 @@
 ---
 title: "Thai Basil Fried Rice"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Thai Basil Fried Rice"
 intro: "Restaurant-style Thai basil fried rice with crispy tofu, crunchy vegetables and plenty of fresh basil."
 category: rice
 cuisine: thai

@@ -1,8 +1,6 @@
 ---
 title: "Baingan Bharta"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Baingan Bharta"
 intro: "Smoky fire-roasted aubergine mashed with onion, tomato and green chilli. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

@@ -1,8 +1,6 @@
 ---
 title: "Vegetable Pulao"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Vegetable Pulao"
 intro: "Basmati rice cooked with whole spices, peas and carrots. (Sample recipe for testing.)"
 category: rice
 cuisine: indian

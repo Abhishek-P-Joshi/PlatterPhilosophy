@@ -1,8 +1,6 @@
 ---
 title: "Coconut Chutney"
 draft: false
-photo: photo.jpg
-photoAlt: "Placeholder photo for Coconut Chutney"
 intro: "A chutney perfect as a side dish for thalipeeth or hot chapati."
 category: chutneys
 cuisine: maharashtrian

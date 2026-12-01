@@ -1,8 +1,6 @@
 ---
 title: "Paneer Butter Masala"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Paneer Butter Masala"
 intro: "Rich, mildly sweet tomato and cashew gravy with soft paneer. (Sample recipe for testing.)"
 category: curries
 cuisine: punjabi

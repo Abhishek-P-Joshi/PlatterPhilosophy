@@ -1,8 +1,6 @@
 ---
 title: "Rice Kheer"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Rice Kheer"
 intro: "Creamy rice pudding scented with cardamom and saffron. (Sample recipe for testing.)"
 category: desserts
 cuisine: indian

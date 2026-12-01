@@ -1,8 +1,6 @@
 ---
 title: "Gajar Halwa"
 draft: true
-photo: photo.jpg
-photoAlt: "Placeholder photo for Gajar Halwa"
 intro: "Grated carrots slow-cooked in milk with ghee, cardamom and nuts. (Sample recipe for testing.)"
 category: desserts
 cuisine: punjabi
