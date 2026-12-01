@@ -1,9 +1,11 @@
 ---
-title: "Cauliflower Stem Chutney"
+title: Cauliflower Stem Chutney
 draft: false
 photo: photo.jpg
-photoAlt: "Placeholder photo for Cauliflower Stem Chutney"
-intro: "Ever wonder what to do with leftover cauliflower stems? Think no further: this chutney is finger-licking good."
+photoAlt: Placeholder photo for Cauliflower Stem Chutney
+intro: >-
+  Ever wonder what to do with leftover cauliflower stems? Think no further: this
+  chutney is finger-licking good.
 category: chutneys
 cuisine: maharashtrian
 tags:
@@ -26,10 +28,18 @@ ingredients: |-
   ½ tsp mustard seeds
   A few curry leaves
   A pinch of asafoetida (hing)
-method: |-
-  Sauté: In a pan, heat 2–3 tsp oil and fry the cauliflower stems until soft. Set aside. Add another 2–3 tsp oil to the pan and fry the chillies.
-  Blend: Add everything from step 1 to a blender with the groundnuts, salt and sugar, and grind.
-  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds, curry leaves and asafoetida. Pour this tadka over the chutney.
+method: >-
+  Sauté: In a pan, heat 2–3 tsp oil and fry the cauliflower stems until soft.
+  Set aside. Add another 2–3 tsp oil to the pan and fry the chillies.
+
+  Roast: In a pan roast groundnuts/seasameseeds.
+
+  Blend: Add everything from step 1 to a blender with the groundnuts, salt and
+  sugar, and grind.
+
+  Temper: In a small pan, heat 2 tsp oil and add the cumin seeds, mustard seeds,
+  curry leaves and asafoetida. Pour this tadka over the chutney.
+
   Serve: Taste and adjust the seasoning with salt.
 completeThePlatter: []
 publishedDate: 2026-11-29
